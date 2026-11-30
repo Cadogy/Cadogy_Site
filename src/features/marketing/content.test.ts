@@ -12,4 +12,14 @@ describe("marketing copy", () => {
     expect(JSON.stringify(content)).not.toMatch(PITCH)
     expect(JSON.stringify(siteConfig)).not.toMatch(PITCH)
   })
+
+  it("says dispute refunds don't share the full-refund key", () => {
+    const playerbay = JSON.stringify(
+      content.caseStudies.find((study) => study.slug === "playerbay")
+    )
+    expect(playerbay).not.toContain("Every way of refunding an order")
+    expect(playerbay).toContain(
+      "Every way of fully refunding an order outside a dispute shares the same key"
+    )
+  })
 })
