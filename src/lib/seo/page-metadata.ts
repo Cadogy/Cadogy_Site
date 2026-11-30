@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 
 import { siteConfig } from "@/config/site"
+import { siteCard } from "@/config/site-card"
 
 const SEPARATOR = " · "
 
@@ -25,7 +26,7 @@ export const pageMetadata = ({
   article?: { publishedTime: string; modifiedTime: string }
 }): Metadata => {
   const fullTitle = absoluteTitle ? title : brandedTitle(title)
-  const images = image ? [{ url: image }] : undefined
+  const images = [image ? { url: image } : siteCard]
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
@@ -37,14 +38,14 @@ export const pageMetadata = ({
       url: path,
       title: fullTitle,
       description,
-      ...(images ? { images } : {}),
+      images,
       ...(article ?? {}),
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description,
-      ...(image ? { images: [image] } : {}),
+      images,
     },
   }
 }

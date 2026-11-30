@@ -45,8 +45,26 @@ describe("pageMetadata", () => {
       publishedTime: "2026-01-01T00:00:00Z",
     })
     expect(metadata.twitter).toMatchObject({
-      images: ["https://wp.example.com/cover.webp"],
+      images: [{ url: "https://wp.example.com/cover.webp" }],
     })
+  })
+
+  it("falls back to the site card when a page has no image", () => {
+    const metadata = pageMetadata({
+      title: "Services",
+      description: "What we build.",
+      path: "/services",
+    })
+
+    const siteCard = {
+      url: "/opengraph-image",
+      width: 1200,
+      height: 630,
+      alt: "Cadogy — Senior software studio",
+      type: "image/png",
+    }
+    expect(metadata.openGraph).toMatchObject({ images: [siteCard] })
+    expect(metadata.twitter).toMatchObject({ images: [siteCard] })
   })
 
   it("lets the homepage use a full title without the suffix", () => {

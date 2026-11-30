@@ -42,6 +42,20 @@ describe("marketing page metadata", () => {
     }
   )
 
+  it.each(Object.keys(PAGES) as (keyof typeof PAGES)[])(
+    "%s has an image for link previews",
+    async (path) => {
+      const metadata = await load(path)
+
+      expect(metadata.openGraph?.images).toMatchObject([
+        { url: "/opengraph-image" },
+      ])
+      expect(metadata.twitter?.images).toMatchObject([
+        { url: "/opengraph-image" },
+      ])
+    }
+  )
+
   it("never shares a social title between pages", async () => {
     const titles = await Promise.all(
       (Object.keys(PAGES) as (keyof typeof PAGES)[]).map(async (path) =>

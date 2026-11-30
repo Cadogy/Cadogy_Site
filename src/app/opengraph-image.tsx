@@ -3,11 +3,12 @@ import { join } from "node:path"
 import { ImageResponse } from "next/og"
 
 import { siteConfig } from "@/config/site"
+import { siteCard } from "@/config/site-card"
 import { themeColors } from "@/config/theme-colors"
 
-export const alt = `${siteConfig.name} — ${siteConfig.tagline}`
-export const size = { width: 1200, height: 630 }
-export const contentType = "image/png"
+export const alt = siteCard.alt
+export const size = { width: siteCard.width, height: siteCard.height }
+export const contentType = siteCard.type
 
 const font = (file: string) =>
   readFile(
