@@ -108,7 +108,7 @@ export async function previewDraftAction(
   refreshBilling({ invoiceId })
   const result = await billing.previewDraft(invoiceId, admin.email)
   return result.ok
-    ? { ok: true, message: `Preview sent to ${admin.email}.` }
+    ? { ok: true, message: `Preview sent to ${result.value.join(" and ")}.` }
     : { ok: false, message: result.error }
 }
 

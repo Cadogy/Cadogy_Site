@@ -402,7 +402,7 @@ export const createBillingService = ({
   const previewDraft = async (
     id: string,
     staffEmail: string
-  ): Promise<Result<null>> => {
+  ): Promise<Result<readonly string[]>> => {
     const loaded = await loadInvoiceWithClient(id)
     if (!loaded) return fail("Invoice not found")
     const { invoice, client } = loaded
@@ -414,14 +414,16 @@ export const createBillingService = ({
       number: "DRAFT",
     })
     if (!preview.ok) return preview
+    const studio = await studioCopies()
+    const recipients = studio.length > 0 ? studio : [staffEmail]
     const delivered = await notify({
       kind: "issued",
       invoice: preview.value,
-      recipients: [staffEmail],
+      recipients,
       preview: true,
     })
     return delivered
-      ? ok(null)
+      ? ok(recipients)
       : fail("The preview couldn't be sent. Try again.")
   }
 

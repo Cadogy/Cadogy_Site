@@ -119,11 +119,30 @@ describe("billing service", () => {
   })
 
   describe("draft previews", () => {
-    it("emails only the staff member the invoice as if issued today, and changes nothing", async () => {
+    it("emails the studio copy addresses, not the client, and says who got it", async () => {
+      const { service, notifier } = setup({
+        studioCopies: ["charles@cadogy.example", "dylan@cadogy.example"],
+      })
+      const { draft } = await draftFor(service)
+
+      const sentTo = expectOk(
+        await service.previewDraft(draft.id, "personal@gmail.example")
+      )
+
+      expect(sentTo).toEqual(["charles@cadogy.example", "dylan@cadogy.example"])
+      expect(notifier.sent.map((message) => message.recipients)).toEqual([
+        ["charles@cadogy.example", "dylan@cadogy.example"],
+      ])
+      expect(notifier.sent[0]?.copies ?? []).toEqual([])
+    })
+
+    it("falls back to the staff member when there are no studio addresses, and changes nothing", async () => {
       const { service, notifier } = setup()
       const { draft } = await draftFor(service)
 
-      expectOk(await service.previewDraft(draft.id, "charles@cadogy.example"))
+      expect(
+        expectOk(await service.previewDraft(draft.id, "charles@cadogy.example"))
+      ).toEqual(["charles@cadogy.example"])
 
       expect(notifier.sent).toHaveLength(1)
       const [preview] = notifier.sent
