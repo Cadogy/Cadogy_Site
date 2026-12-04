@@ -3,13 +3,17 @@ import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { saveDraftAction } from "../server/actions"
+import { previewDraftAction, saveDraftAction } from "../server/actions"
 import type { CatalogOption, EditorState } from "./editor-model"
 import { InvoiceEditor } from "./invoice-editor"
 
 vi.mock("../server/actions", () => ({
   saveDraftAction: vi.fn(async () => ({ ok: true, message: "Draft saved." })),
   issueInvoiceAction: vi.fn(),
+  previewDraftAction: vi.fn(async () => ({
+    ok: true,
+    message: "Preview sent to charles@cadogy.example.",
+  })),
   deleteDraftAction: vi.fn(),
 }))
 
@@ -207,5 +211,22 @@ describe("InvoiceEditor catalog picker", () => {
     expect(vi.mocked(saveDraftAction).mock.calls[0]?.[1]).toMatchObject({
       dueDate: "2026-12-31",
     })
+  })
+
+  it("emails a preview of the current draft and says where it went", async () => {
+    const user = userEvent.setup()
+    renderEditor()
+    await chooseOption(user, picker(), "host")
+
+    await user.click(screen.getByRole("button", { name: "Email me a preview" }))
+
+    await waitFor(() => expect(previewDraftAction).toHaveBeenCalled())
+    expect(vi.mocked(previewDraftAction).mock.calls[0]?.[0]).toBe("inv_1")
+    expect(vi.mocked(previewDraftAction).mock.calls[0]?.[1]).toMatchObject({
+      lineItems: [{ description: "Hosting setup", unitAmount: 25_000 }],
+    })
+    expect(
+      await screen.findByText("Preview sent to charles@cadogy.example.")
+    ).toBeInTheDocument()
   })
 })

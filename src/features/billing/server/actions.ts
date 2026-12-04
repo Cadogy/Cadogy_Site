@@ -98,6 +98,20 @@ export async function saveDraftAction(
   return toState(result, "Draft saved.")
 }
 
+export async function previewDraftAction(
+  invoiceId: string,
+  draft: unknown
+): Promise<ActionState> {
+  const admin = await requirePermission("billing:write")
+  const saved = await billing.updateDraftInvoice(invoiceId, draft, admin.id)
+  if (!saved.ok) return { ok: false, message: saved.error }
+  refreshBilling({ invoiceId })
+  const result = await billing.previewDraft(invoiceId, admin.email)
+  return result.ok
+    ? { ok: true, message: `Preview sent to ${admin.email}.` }
+    : { ok: false, message: result.error }
+}
+
 export async function issueInvoiceAction(
   invoiceId: string,
   draft: unknown

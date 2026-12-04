@@ -23,7 +23,7 @@ type Kind = "issued" | "reminder" | "receipt" | "autopay_failed"
 const render = (
   kind: Kind,
   invoice = issued,
-  extra: { attached?: boolean; now?: Date } = {}
+  extra: { attached?: boolean; now?: Date; preview?: boolean } = {}
 ) =>
   renderBillingEmail({
     kind,
@@ -71,6 +71,23 @@ describe("renderBillingEmail", () => {
 
     expect(email.html).not.toContain("<script>")
     expect(email.html).toContain("Ada&lt;script&gt;")
+  })
+
+  it("marks a draft preview and links staff to the draft, not the payment page", async () => {
+    const draft = { ...issued, id: "inv_9", number: "DRAFT" }
+    const email = await render("issued", draft, { preview: true })
+
+    expect(email.subject).toBe(
+      "Preview: Invoice DRAFT from Cadogy — $2,500.00 due Nov 16, 2026"
+    )
+    expect(email.html).toContain(
+      "https://cadogy.com/admin/billing/invoices/inv_9"
+    )
+    expect(email.html).not.toContain("https://cadogy.com/invoice/abc123")
+    expect(email.text).toContain(
+      "This is a preview for the Cadogy team. The client hasn't been sent anything."
+    )
+    expect(email.text).not.toContain("because you're a billing contact")
   })
 
   it("says why the email was sent", async () => {

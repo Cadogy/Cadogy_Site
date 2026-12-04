@@ -16,6 +16,8 @@ type EmailAttachment = {
 
 type OutgoingEmail = {
   readonly to: string | readonly string[]
+  /** Blind copies: recipients in `to` never see these addresses. */
+  readonly bcc?: readonly string[]
   readonly subject: string
   readonly html: string
   readonly text: string
@@ -39,6 +41,7 @@ export const sendEmail = async (email: OutgoingEmail) => {
     html: email.html,
     text: email.text,
     replyTo: email.replyTo ?? siteConfig.email,
+    ...(email.bcc?.length ? { bcc: [...email.bcc] } : {}),
     ...(email.attachments?.length
       ? {
           attachments: email.attachments.map((attachment) => ({

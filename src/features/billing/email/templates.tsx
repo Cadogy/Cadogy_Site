@@ -25,6 +25,8 @@ type RenderInput = {
   readonly attached?: boolean
   /** For reminder wording: before, on or after the due date. */
   readonly now?: Date
+  /** A draft preview for staff: links to the draft and says nothing was sent. */
+  readonly preview?: boolean
 }
 
 type RenderedEmail = {
@@ -88,7 +90,7 @@ const daysPastDue = (dueDate: Date, now: Date) =>
 export const renderBillingEmail = async (
   input: RenderInput
 ): Promise<RenderedEmail> => {
-  const { invoice, baseUrl, attached = false } = input
+  const { invoice, baseUrl, attached = false, preview = false } = input
   const totals = calculateInvoiceTotals(invoice)
   const money = (amount: number) => formatMoney(amount, invoice.currency)
   const number = invoice.number ?? "draft"
@@ -96,14 +98,18 @@ export const renderBillingEmail = async (
   const client = invoice.clientSnapshot
   const firstName = client?.name.trim().split(/\s+/)[0]
   const greeting = `Hi ${firstName || "there"},`
-  const url = `${baseUrl}${invoicePublicPath(invoice.publicToken)}`
+  const url = preview
+    ? `${baseUrl}/admin/billing/invoices/${invoice.id}`
+    : `${baseUrl}${invoicePublicPath(invoice.publicToken)}`
   const pdfNote = attached ? " A PDF copy is attached." : ""
   const base = {
     baseUrl,
-    reason: `You're receiving this because you're a billing contact for ${(client
-      ? clientDisplayName(client)
-      : "this account"
-    ).replace(/\.$/, "")}.`,
+    reason: preview
+      ? "This is a preview for the Cadogy team. The client hasn't been sent anything."
+      : `You're receiving this because you're a billing contact for ${(client
+          ? clientDisplayName(client)
+          : "this account"
+        ).replace(/\.$/, "")}.`,
     greeting,
     url,
     summary: summaryRows(invoice),
@@ -116,7 +122,7 @@ export const renderBillingEmail = async (
       preview: string
     }
   ): Promise<RenderedEmail> => ({
-    subject,
+    subject: preview ? `Preview: ${subject}` : subject,
     ...(await renderEmail(<InvoiceEmail {...base} {...props} />)),
   })
 

@@ -275,6 +275,51 @@ describe("billing engine", () => {
     expect(calculateInvoiceTotals(invoice!).total).toBe(10_700)
   })
 
+  it("keeps up to five studio copy addresses, tidied and without repeats", async () => {
+    const { engine } = setup()
+    const base = {
+      paymentInstructions: "",
+      defaultTaxRateBps: 0,
+      reminderOffsets: [0],
+      autoBillEnabled: true,
+    }
+
+    expect((await engine.getSettings()).studioCopyEmails).toEqual([])
+    expectOk(
+      await engine.saveSettings({
+        ...base,
+        studioCopyEmails: [
+          " Charles@Cadogy.com ",
+          "charles@cadogy.com",
+          "dylan@cadogy.com",
+        ],
+      })
+    )
+    expect((await engine.getSettings()).studioCopyEmails).toEqual([
+      "charles@cadogy.com",
+      "dylan@cadogy.com",
+    ])
+
+    expect(
+      (
+        await engine.saveSettings({
+          ...base,
+          studioCopyEmails: ["not an email"],
+        })
+      ).ok
+    ).toBe(false)
+    expect(
+      (
+        await engine.saveSettings({
+          ...base,
+          studioCopyEmails: ["a", "b", "c", "d", "e", "f"].map(
+            (name) => `${name}@cadogy.com`
+          ),
+        })
+      ).ok
+    ).toBe(false)
+  })
+
   it("collects renewals automatically from a saved card", async () => {
     const { billing, engine, repository, attempts, notifier } = setup()
     const client = await newClient(billing)

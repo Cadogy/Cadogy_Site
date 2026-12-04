@@ -350,6 +350,7 @@ const billingSettingsSchema = new Schema({
   reminderOffsets: { type: [Number], default: [-3, 0, 7, 14] },
   autoBillEnabled: { type: Boolean, default: true },
   defaultHourlyRate: { type: moneySchema, default: null },
+  studioCopyEmails: { type: [String], default: [] },
 })
 
 const billingRunSchema = new Schema({

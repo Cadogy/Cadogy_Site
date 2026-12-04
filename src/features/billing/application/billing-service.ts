@@ -56,7 +56,13 @@ type Dependencies = {
   readonly notifier: BillingNotifier
   readonly clock: () => Date
   readonly generateToken: () => string
+  readonly studioCopies?: () => Promise<readonly string[]>
 }
+
+const COPIED_KINDS: ReadonlySet<BillingNotification["kind"]> = new Set([
+  "issued",
+  "receipt",
+])
 
 export type BillingSummary = {
   readonly outstanding: AmountsByCurrency
@@ -86,10 +92,18 @@ export const createBillingService = ({
   notifier,
   clock,
   generateToken,
+  studioCopies = async () => [],
 }: Dependencies) => {
+  const withStudioCopies = async (
+    notification: BillingNotification
+  ): Promise<BillingNotification> =>
+    COPIED_KINDS.has(notification.kind) && !notification.preview
+      ? { ...notification, copies: await studioCopies() }
+      : notification
+
   const notify = async (notification: BillingNotification) => {
     try {
-      await notifier.send(notification)
+      await notifier.send(await withStudioCopies(notification))
       return true
     } catch (error) {
       console.error(
@@ -385,6 +399,32 @@ export const createBillingService = ({
     )
   }
 
+  const previewDraft = async (
+    id: string,
+    staffEmail: string
+  ): Promise<Result<null>> => {
+    const loaded = await loadInvoiceWithClient(id)
+    if (!loaded) return fail("Invoice not found")
+    const { invoice, client } = loaded
+    if (invoice.status !== "draft") return fail("Only a draft can be previewed")
+    const preview = issueInvoice(invoice, {
+      client: snapshotOf(client),
+      issueDate: startOfUtcDay(clock()),
+      actorId: "preview",
+      number: "DRAFT",
+    })
+    if (!preview.ok) return preview
+    const delivered = await notify({
+      kind: "issued",
+      invoice: preview.value,
+      recipients: [staffEmail],
+      preview: true,
+    })
+    return delivered
+      ? ok(null)
+      : fail("The preview couldn't be sent. Try again.")
+  }
+
   const applyPayment = async (
     id: string,
     payment: Parameters<typeof recordPayment>[1],
@@ -658,6 +698,7 @@ export const createBillingService = ({
     updateDraftInvoice,
     deleteDraft,
     issue,
+    previewDraft,
     recordPayment: recordManualPayment,
     recordStripePayment,
     recordCreditPayment,

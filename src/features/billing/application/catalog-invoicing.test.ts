@@ -55,6 +55,7 @@ const settings = (
   reminderOffsets: [0],
   autoBillEnabled: true,
   defaultHourlyRate: null,
+  studioCopyEmails: [],
   ...overrides,
 })
 

@@ -31,16 +31,18 @@ const pdfAttachment = async (invoice: Invoice) => {
 }
 
 const resendNotifier: BillingNotifier = {
-  send: async ({ kind, invoice, recipients }) => {
+  send: async ({ kind, invoice, recipients, copies = [], preview = false }) => {
     const attachment = await pdfAttachment(invoice)
     const email = await renderBillingEmail({
       kind,
       invoice,
       baseUrl: env.NEXT_PUBLIC_APP_URL,
       attached: attachment !== null,
+      preview,
     })
     await sendEmail({
       to: recipients,
+      bcc: copies,
       ...email,
       ...(attachment ? { attachments: [attachment] } : {}),
     })
@@ -52,6 +54,8 @@ export const billing = createBillingService({
   notifier: resendNotifier,
   clock: () => new Date(),
   generateToken: () => randomBytes(32).toString("base64url"),
+  studioCopies: async () =>
+    (await mongoEngineRepository.settings.get()).studioCopyEmails,
 })
 
 export const credits = createCredits({

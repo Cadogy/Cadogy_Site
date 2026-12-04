@@ -10,7 +10,9 @@ import {
 const ADMIN = "admin-1"
 const NOW = new Date("2026-11-01T15:30:00.000Z")
 
-const setup = () => {
+const setup = ({
+  studioCopies = [],
+}: { studioCopies?: readonly string[] } = {}) => {
   const repository = createInMemoryBillingRepository()
   const notifier = createRecordingNotifier()
   let tokenCounter = 0
@@ -19,6 +21,7 @@ const setup = () => {
     notifier,
     clock: () => NOW,
     generateToken: () => `token-${++tokenCounter}`,
+    studioCopies: async () => studioCopies,
   })
   return { repository, notifier, service }
 }
@@ -113,6 +116,91 @@ describe("billing service", () => {
       "issued",
       "sent",
     ])
+  })
+
+  describe("draft previews", () => {
+    it("emails only the staff member the invoice as if issued today, and changes nothing", async () => {
+      const { service, notifier } = setup()
+      const { draft } = await draftFor(service)
+
+      expectOk(await service.previewDraft(draft.id, "charles@cadogy.example"))
+
+      expect(notifier.sent).toHaveLength(1)
+      const [preview] = notifier.sent
+      expect(preview?.kind).toBe("issued")
+      expect(preview?.preview).toBe(true)
+      expect(preview?.recipients).toEqual(["charles@cadogy.example"])
+      expect(preview?.copies ?? []).toEqual([])
+      expect(preview?.invoice.number).toBe("DRAFT")
+      expect(preview?.invoice.issueDate).toEqual(
+        new Date("2026-11-01T00:00:00.000Z")
+      )
+      expect(preview?.invoice.clientSnapshot?.email).toBe(clientInput.email)
+
+      const unchanged = await service.getInvoice(draft.id)
+      expect(unchanged?.status).toBe("draft")
+      expect(unchanged?.number).toBeNull()
+      expect(unchanged?.events.map((event) => event.type)).toEqual(["created"])
+      expect(expectOk(await service.issue(draft.id, ADMIN)).number).toBe(
+        "CAD-2026-0001"
+      )
+    })
+
+    it("fails the way issuing would, without sending anything", async () => {
+      const { service, notifier } = setup()
+      const { draft } = await draftFor(service, { lineItems: [] })
+
+      const result = await service.previewDraft(
+        draft.id,
+        "charles@cadogy.example"
+      )
+
+      expect(result).toEqual({
+        ok: false,
+        error: "Add at least one line item before issuing",
+      })
+      expect(notifier.sent).toEqual([])
+    })
+
+    it("only previews drafts", async () => {
+      const { service } = setup()
+      const { draft } = await draftFor(service)
+      expectOk(await service.issue(draft.id, ADMIN))
+
+      expect(
+        await service.previewDraft(draft.id, "charles@cadogy.example")
+      ).toEqual({ ok: false, error: "Only a draft can be previewed" })
+    })
+  })
+
+  describe("studio copies", () => {
+    it("blind-copies the studio on issued invoices and receipts, not reminders", async () => {
+      const { service, notifier } = setup({
+        studioCopies: ["team@cadogy.example"],
+      })
+      const { draft } = await draftFor(service)
+      const issued = expectOk(await service.issue(draft.id, ADMIN))
+      expectOk(await service.sendReminder(issued.id, ADMIN))
+      expectOk(
+        await service.recordPayment(
+          issued.id,
+          { amount: 150_000, method: "bank_transfer", paidAt: NOW },
+          ADMIN
+        )
+      )
+
+      expect(
+        notifier.sent.map((message) => [
+          message.kind,
+          message.recipients,
+          message.copies ?? [],
+        ])
+      ).toEqual([
+        ["issued", [clientInput.email], ["team@cadogy.example"]],
+        ["reminder", [clientInput.email], []],
+        ["receipt", [clientInput.email], ["team@cadogy.example"]],
+      ])
+    })
   })
 
   it("does not burn an invoice number when issuing fails", async () => {

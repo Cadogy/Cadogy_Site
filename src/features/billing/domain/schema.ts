@@ -20,7 +20,7 @@ export const PAYMENT_METHODS = [
   "other",
 ] as const
 
-const email = z.string().trim().toLowerCase().pipe(z.email())
+export const emailAddress = z.string().trim().toLowerCase().pipe(z.email())
 
 export const minorUnits = z.number().int().nonnegative().max(1_000_000_000_00)
 
@@ -66,7 +66,7 @@ const addressSchema = z.object({
 export const clientInputSchema = z.object({
   name: z.string().trim().min(1).max(200),
   company: z.string().trim().max(200).default(""),
-  email: email,
+  email: emailAddress,
   address: addressSchema.default({
     line1: "",
     line2: "",
@@ -82,7 +82,7 @@ export const clientInputSchema = z.object({
 })
 
 export const contactInputSchema = z.object({
-  email: email,
+  email: emailAddress,
   name: z.string().trim().max(120).default(""),
   role: z.enum(CONTACT_ROLES),
 })

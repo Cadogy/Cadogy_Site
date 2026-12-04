@@ -40,6 +40,7 @@ import {
 } from "../domain/recurring"
 import {
   CURRENCIES,
+  emailAddress,
   lineQuantity,
   minorUnits,
   wholeQuantity,
@@ -205,12 +206,19 @@ const addOnChangesSchema = z.object({
   includedHours: hoursSchema(MAX_INCLUDED_HOURS).nullable().optional(),
 })
 
+const MAX_STUDIO_COPIES = 5
+
 const settingsSchema = z.object({
   paymentInstructions: z.string().trim().max(2_000),
   defaultTaxRateBps: z.number().int().min(0).max(10_000),
   reminderOffsets: z.array(z.number().int().min(-60).max(120)).max(8),
   autoBillEnabled: z.boolean(),
   defaultHourlyRate: moneySchema.nullable().default(null),
+  studioCopyEmails: z
+    .array(emailAddress)
+    .max(MAX_STUDIO_COPIES, `Add at most ${MAX_STUDIO_COPIES} copy addresses`)
+    .default([])
+    .transform((emails) => [...new Set(emails)]),
 })
 
 const parseDay = (iso: string) => new Date(`${iso}T00:00:00.000Z`)

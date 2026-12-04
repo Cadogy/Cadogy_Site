@@ -286,6 +286,8 @@ const offsetsFrom = (value: string) =>
     .filter(Boolean)
     .map(Number)
 
+const emailsFrom = (input: string) => input.split(/[,\s]+/).filter(Boolean)
+
 export async function saveBillingSettingsAction(
   _previous: ActionState,
   formData: FormData
@@ -302,6 +304,7 @@ export async function saveBillingSettingsAction(
     reminderOffsets: offsetsFrom(text(formData, "reminderOffsets")),
     autoBillEnabled: formData.get("autoBillEnabled") === "on",
     defaultHourlyRate: defaultHourlyRate.value,
+    studioCopyEmails: emailsFrom(text(formData, "studioCopyEmails")),
   })
   refreshBilling()
   return toState(result, "Billing settings saved.")

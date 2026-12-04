@@ -155,6 +155,23 @@ export default async function BillingSettingsPage() {
               />
             </div>
             <Field
+              id="studioCopyEmails"
+              label="Send copies to"
+              optional
+              hint="Up to 5 addresses, separated by commas. They get a blind copy of every invoice and receipt emailed to a client."
+            >
+              {(control) => (
+                <Input
+                  {...control}
+                  name="studioCopyEmails"
+                  type="text"
+                  inputMode="email"
+                  autoComplete="off"
+                  defaultValue={settings.studioCopyEmails.join(", ")}
+                />
+              )}
+            </Field>
+            <Field
               id="paymentInstructions"
               label="Payment instructions"
               optional

@@ -96,6 +96,7 @@ export type BillingSettings = {
   readonly reminderOffsets: readonly number[]
   readonly autoBillEnabled: boolean
   readonly defaultHourlyRate: Money | null
+  readonly studioCopyEmails: readonly string[]
 }
 
 export const DEFAULT_SETTINGS: BillingSettings = {
@@ -104,6 +105,7 @@ export const DEFAULT_SETTINGS: BillingSettings = {
   reminderOffsets: [-3, 0, 7, 14],
   autoBillEnabled: true,
   defaultHourlyRate: null,
+  studioCopyEmails: [],
 }
 
 export type RunSummary = {

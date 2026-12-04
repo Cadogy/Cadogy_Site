@@ -57,6 +57,10 @@ export type BillingNotification = {
   readonly kind: "issued" | "reminder" | "receipt" | "autopay_failed"
   readonly invoice: Invoice
   readonly recipients: readonly string[]
+  /** Blind copies for the studio; clients never see these addresses. */
+  readonly copies?: readonly string[]
+  /** A draft preview for staff: links to the studio, not the payment page. */
+  readonly preview?: boolean
 }
 
 export type BillingNotifier = {

@@ -115,6 +115,7 @@ const toSettings = (doc: BillingSettingsDoc | null) =>
         reminderOffsets: [...doc.reminderOffsets],
         autoBillEnabled: doc.autoBillEnabled,
         defaultHourlyRate: toMoney(doc.defaultHourlyRate),
+        studioCopyEmails: [...(doc.studioCopyEmails ?? [])],
       }
     : DEFAULT_SETTINGS
 

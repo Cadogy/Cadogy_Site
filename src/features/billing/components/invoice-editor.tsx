@@ -21,6 +21,7 @@ import { calculateInvoiceTotals } from "../domain/totals"
 import {
   deleteDraftAction,
   issueInvoiceAction,
+  previewDraftAction,
   saveDraftAction,
 } from "../server/actions"
 import {
@@ -535,6 +536,15 @@ export function InvoiceEditor({
               }
             >
               Save draft
+            </Button>
+            <Button
+              variant="outline"
+              disabled={pending}
+              onClick={() =>
+                run((payload) => previewDraftAction(invoiceId, payload))
+              }
+            >
+              Email me a preview
             </Button>
             <Button
               variant="ghost"
