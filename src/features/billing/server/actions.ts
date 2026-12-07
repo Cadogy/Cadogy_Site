@@ -217,6 +217,15 @@ export async function duplicateInvoiceAction(invoiceId: string) {
   redirect(`/admin/billing/invoices/${result.value.id}`)
 }
 
+export async function reissueInvoiceAction(invoiceId: string) {
+  const admin = await requirePermission("billing:write")
+  const result = await billing.reissue(invoiceId, admin.id)
+  if (!result.ok)
+    return { ok: false, message: result.error } satisfies ActionState
+  refreshBilling({ invoiceId })
+  redirect(`/admin/billing/invoices/${result.value.id}`)
+}
+
 export async function startCheckoutAction(token: string) {
   if (await isImpersonating())
     return {

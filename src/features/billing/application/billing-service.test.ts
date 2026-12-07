@@ -233,6 +233,75 @@ describe("billing service", () => {
     )
   })
 
+  describe("void and reissue", () => {
+    it("voids the invoice and copies everything billed into a new draft for the client's current details", async () => {
+      const { service, notifier } = setup()
+      const { client, draft } = await draftFor(service, {
+        discount: { type: "amount", value: 10_000 },
+        taxRateBps: 500,
+        memo: "50% off this month",
+        footer: "Thanks!",
+        internalNotes: "From Toggl",
+      })
+      const issued = expectOk(await service.issue(draft.id, ADMIN))
+      expectOk(
+        await service.updateClient(client.id, {
+          ...clientInput,
+          email: "accounting@analytical.example",
+          defaultTermsDays: 7,
+        })
+      )
+      const sentBefore = notifier.sent.length
+
+      const replacement = expectOk(await service.reissue(issued.id, ADMIN))
+
+      const voided = await service.getInvoice(issued.id)
+      expect(voided?.status).toBe("void")
+      expect(voided?.events.at(-1)?.type).toBe("voided")
+      expect(replacement).toMatchObject({
+        status: "draft",
+        number: null,
+        clientId: client.id,
+        termsDays: 7,
+        lineItems: issued.lineItems,
+        discount: { type: "amount", value: 10_000 },
+        taxRateBps: 500,
+        memo: "50% off this month",
+        footer: "Thanks!",
+      })
+      expect(replacement.internalNotes).toBe(
+        "Replaces CAD-2026-0001. From Toggl"
+      )
+      expect(notifier.sent).toHaveLength(sentBefore)
+
+      const reissued = expectOk(await service.issue(replacement.id, ADMIN))
+      expect(reissued.number).toBe("CAD-2026-0002")
+      expect(reissued.clientSnapshot?.email).toBe(
+        "accounting@analytical.example"
+      )
+      expect(notifier.sent.at(-1)?.recipients).toEqual([
+        "accounting@analytical.example",
+      ])
+    })
+
+    it("refuses invoices with payments and leaves them as they were", async () => {
+      const { service } = setup()
+      const { draft } = await draftFor(service)
+      const issued = expectOk(await service.issue(draft.id, ADMIN))
+      expectOk(
+        await service.recordPayment(
+          issued.id,
+          { amount: 50_000, method: "check", reference: "", paidAt: NOW },
+          ADMIN
+        )
+      )
+
+      expect((await service.reissue(issued.id, ADMIN)).ok).toBe(false)
+      expect((await service.getInvoice(issued.id))?.status).toBe("open")
+      expect(await service.listInvoices({ status: "draft" })).toEqual([])
+    })
+  })
+
   it("deletes drafts but never issued invoices", async () => {
     const { service } = setup()
     const { draft } = await draftFor(service)

@@ -28,6 +28,7 @@ import {
   duplicateInvoiceAction,
   invoiceCommandAction,
   recordPaymentAction,
+  reissueInvoiceAction,
   sendReminderAction,
 } from "../server/actions"
 import { applyBalanceAction } from "../server/credit-actions"
@@ -235,6 +236,24 @@ export function InvoiceActions({
         </Button>
         {open ? (
           <div className="grid gap-2 border-t pt-3">
+            <Button
+              variant="outline"
+              disabled={pending}
+              onClick={() => {
+                if (
+                  !window.confirm(
+                    "Void this invoice and start a new draft with the same lines? Nothing is emailed until you issue the new draft, which uses the client's current details."
+                  )
+                )
+                  return
+                startCommand(async () => {
+                  const result = await reissueInvoiceAction(invoiceId)
+                  if (result) setFeedback(result)
+                })
+              }}
+            >
+              Void and reissue
+            </Button>
             <Button
               variant="ghost"
               className="text-destructive"

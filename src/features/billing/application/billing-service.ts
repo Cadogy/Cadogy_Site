@@ -538,6 +538,42 @@ export const createBillingService = ({
     )
   }
 
+  /**
+   * Corrects an issued invoice the only way allowed: void it and start a new
+   * draft with everything billed, so issuing it picks up the client's current
+   * details and today's date.
+   */
+  const reissue = async (
+    id: string,
+    actorId: string
+  ): Promise<Result<Invoice>> => {
+    const invoice = await repository.findInvoice(id)
+    if (!invoice) return fail("Invoice not found")
+    const voided = voidInvoice(invoice, { actorId, at: clock() })
+    if (!voided.ok) return voided
+    const client = await repository.findClient(invoice.clientId)
+    const replacement = await createDraft(
+      {
+        clientId: invoice.clientId,
+        currency: invoice.currency,
+        termsDays: client?.defaultTermsDays ?? invoice.termsDays,
+        lineItems: [...invoice.lineItems],
+        discount: invoice.discount,
+        taxRateBps: invoice.taxRateBps,
+        memo: invoice.memo,
+        footer: invoice.footer,
+        internalNotes: [`Replaces ${invoice.number}.`, invoice.internalNotes]
+          .filter(Boolean)
+          .join(" ")
+          .slice(0, 2_000),
+      },
+      actorId
+    )
+    if (!replacement.ok) return replacement
+    await repository.saveInvoice(voided.value)
+    return replacement
+  }
+
   const sendReminder = async (
     id: string,
     actorId: string,
@@ -701,6 +737,7 @@ export const createBillingService = ({
     deleteDraft,
     issue,
     previewDraft,
+    reissue,
     recordPayment: recordManualPayment,
     recordStripePayment,
     recordCreditPayment,
