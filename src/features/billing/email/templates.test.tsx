@@ -59,6 +59,45 @@ describe("renderBillingEmail", () => {
     expect(text).toMatch(/Total\s+\$60\.00/)
   })
 
+  it("groups a long invoice's hourly work and shows the discount against the subtotal", async () => {
+    const long = {
+      ...issued,
+      discount: { type: "percent" as const, value: 5_000 },
+      lineItems: [
+        buildLineItem({
+          description: "Business Care: hosting, staging and support",
+          quantity: 1,
+          unitAmount: 74_900,
+        }),
+        buildLineItem({
+          description: "Covered by Business Care: plugin updates",
+          quantity: 1.1,
+          unitAmount: 0,
+          unit: "hour",
+        }),
+        ...Array.from({ length: 4 }, (_, index) =>
+          buildLineItem({
+            description: `December ${index + 1}: development`,
+            quantity: 2.5,
+            unitAmount: 12_500,
+            unit: "hour",
+          })
+        ),
+      ],
+    }
+    const { text } = await render("issued", long)
+
+    expect(text).toMatch(/Business Care\s+\$749\.00/)
+    expect(text).not.toContain("hosting, staging")
+    expect(text).not.toContain("December 1")
+    expect(text).toMatch(/Hourly work, 10 hours\s+\$1,250\.00/)
+    expect(text).toMatch(/Work at no charge, 1\.1 hours\s+\$0\.00/)
+    expect(text).toContain("Every one of the 6 items is listed on the invoice.")
+    expect(text).toMatch(/Subtotal\s+\$1,999\.00/)
+    expect(text).toMatch(/Discount \(50%\)\s+−\$999\.50/)
+    expect(text).toMatch(/Total\s+\$999\.50/)
+  })
+
   it("mentions the PDF only when one is attached", async () => {
     expect((await render("issued", issued, { attached: true })).text).toContain(
       "A PDF copy is attached."

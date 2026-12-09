@@ -42,28 +42,93 @@ const shorten = (text: string, max = 64) => {
   return line.length > max ? `${line.slice(0, max - 1).trimEnd()}…` : line
 }
 
-/** The invoice in a few rows: its first lines, then the totals. */
-const summaryRows = (invoice: Invoice): DetailRow[] => {
-  const totals = calculateInvoiceTotals(invoice)
+const formatHourCount = (hours: number) => {
+  const rounded = Math.round(hours * 100) / 100
+  return `${rounded} ${rounded === 1 ? "hour" : "hours"}`
+}
+
+/** "Business Care: hosting, staging…" reads as "Business Care". */
+const headline = (description: string) =>
+  shorten(description.split(":")[0] ?? description)
+
+const moreItems = (hidden: number): DetailRow[] =>
+  hidden > 0
+    ? [
+        {
+          label: `and ${hidden} more ${hidden === 1 ? "item" : "items"}`,
+          value: "",
+        },
+      ]
+    : []
+
+/**
+ * A short invoice lists its lines. A long one would show whichever lines
+ * happen to come first, so it lists what was charged as a few groups: each
+ * fixed charge by name, hourly work as one total, and work done at no charge,
+ * and leaves the itemized lines to the invoice itself.
+ */
+const lineRows = (invoice: Invoice): DetailRow[] => {
   const money = (amount: number) => formatMoney(amount, invoice.currency)
-  const lines = invoice.lineItems.slice(0, SHOWN_LINES).map((item) => ({
-    label: shorten(item.description),
-    value: money(calculateLineTotal(item)),
-  }))
-  const hidden = invoice.lineItems.length - SHOWN_LINES
-  const paid = sum(invoice.payments.map((payment) => payment.amount))
+  const items = invoice.lineItems
+  if (items.length <= SHOWN_LINES)
+    return items.map((item) => ({
+      label: shorten(item.description),
+      value: money(calculateLineTotal(item)),
+    }))
+
+  const hourly = items.filter((item) => item.unit === "hour")
+  const charged = hourly.filter((item) => calculateLineTotal(item) > 0)
+  const free = hourly.filter((item) => calculateLineTotal(item) === 0)
+  const fixed = items.filter((item) => item.unit !== "hour")
+  const hoursOf = (lines: typeof items) =>
+    formatHourCount(sum(lines.map((item) => item.quantity)))
+  const shownFixed = fixed.slice(0, SHOWN_LINES)
+
   return [
-    ...lines,
-    ...(hidden > 0
+    ...shownFixed.map((item) => ({
+      label: headline(item.description),
+      value: money(calculateLineTotal(item)),
+    })),
+    ...moreItems(fixed.length - shownFixed.length),
+    ...(charged.length > 0
       ? [
           {
-            label: `and ${hidden} more ${hidden === 1 ? "item" : "items"}`,
-            value: "",
+            label: `Hourly work, ${hoursOf(charged)}`,
+            value: money(sum(charged.map(calculateLineTotal))),
           },
         ]
       : []),
+    ...(free.length > 0
+      ? [
+          {
+            label: `Work at no charge, ${hoursOf(free)}`,
+            value: money(0),
+          },
+        ]
+      : []),
+    {
+      label: `Every one of the ${items.length} items is listed on the invoice.`,
+      value: "",
+    },
+  ]
+}
+
+const discountLabel = (invoice: Invoice) =>
+  invoice.discount?.type === "percent"
+    ? `Discount (${invoice.discount.value / 100}%)`
+    : "Discount"
+
+/** The invoice in a few rows: its lines, then the totals. */
+const summaryRows = (invoice: Invoice): DetailRow[] => {
+  const totals = calculateInvoiceTotals(invoice)
+  const money = (amount: number) => formatMoney(amount, invoice.currency)
+  const paid = sum(invoice.payments.map((payment) => payment.amount))
+  const adjusted = totals.discount > 0 || totals.tax > 0
+  return [
+    ...lineRows(invoice),
+    ...(adjusted ? [{ label: "Subtotal", value: money(totals.subtotal) }] : []),
     ...(totals.discount > 0
-      ? [{ label: "Discount", value: `−${money(totals.discount)}` }]
+      ? [{ label: discountLabel(invoice), value: `−${money(totals.discount)}` }]
       : []),
     ...(totals.tax > 0
       ? [

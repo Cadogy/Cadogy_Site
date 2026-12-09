@@ -323,6 +323,7 @@ export function Details({ rows }: { rows: readonly DetailRow[] }) {
                   verticalAlign: "top",
                   fontWeight: row.strong ? 600 : 400,
                   fontVariantNumeric: "tabular-nums",
+                  whiteSpace: "nowrap",
                 }}
               >
                 {row.value}
