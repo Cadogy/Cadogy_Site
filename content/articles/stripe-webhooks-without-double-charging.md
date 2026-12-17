@@ -46,6 +46,8 @@ Webhook handling: building rock-solid Stripe integrations (Stripe Developers)
 
 Every webhook carries a `Stripe-Signature` header. Verifying it proves the request came from Stripe and wasn't altered. Skip this, and anyone who finds your endpoint can post a fake `checkout.session.completed` and get free products.
 
+Webhooks can also help you spot repeated card failures, as we cover in our [card testing guide](/articles/stop-card-testing-cloudflare).
+
 The detail that trips people up: the signature is computed over the **exact bytes** Stripe sent. If your framework parses the JSON first and you re-serialize it, the signature won't match. In a Next.js route handler, read the raw text:
 
 ```ts
