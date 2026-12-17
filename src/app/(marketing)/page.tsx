@@ -83,7 +83,7 @@ export default async function HomePage() {
             </p>
           </div>
           <div className="relative min-h-16 lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:flex lg:min-h-0 lg:self-stretch lg:pt-(--hero-top)">
-            <div className="absolute inset-x-0 top-0 lg:static lg:flex lg:w-full">
+            <div className="absolute inset-0 lg:static lg:flex lg:w-full">
               <HeroStage alt={hero.imageAlt} />
             </div>
           </div>
