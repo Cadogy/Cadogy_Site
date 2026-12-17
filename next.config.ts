@@ -20,6 +20,11 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ["lucide-react", "react-icons"],
   },
   headers: async () => buildHeaderRules(),
+  // Next.js freezes any prerendered path ending in /sitemap.xml when it
+  // deploys to Vercel: https://github.com/vercel/next.js/issues/99055
+  rewrites: async () => [
+    { source: "/sitemap.xml", destination: "/page-index.xml" },
+  ],
   redirects: async () => [
     {
       source: "/dashboard/invoices",
