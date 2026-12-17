@@ -160,7 +160,7 @@ export function Carousel({
         onClickCapture={onClickCapture}
         onDragStart={(event) => event.preventDefault()}
         className={cn(
-          "flex cursor-grab [scrollbar-width:none] gap-4 overflow-x-auto overscroll-x-contain pb-2 select-none [&::-webkit-scrollbar]:hidden",
+          "flex cursor-grab [scrollbar-width:none] gap-4 overflow-x-auto overscroll-x-contain bg-background pb-2 select-none [&::-webkit-scrollbar]:hidden",
           GUTTER,
           dragging && "cursor-grabbing",
           free ? "snap-none" : "snap-x snap-mandatory"

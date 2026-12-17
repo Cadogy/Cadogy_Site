@@ -80,6 +80,14 @@ const requestedWidths = (sizes: string | null) =>
     .map((entry) => Number.parseInt(entry.trim().split(" ").pop() ?? "", 10))
 
 describe("ArticleRail", () => {
+  it("covers the page's side lines so they never run through card text", () => {
+    render(<ArticleRail posts={[post()]} />)
+
+    expect(screen.getByRole("list", { name: "Latest articles" })).toHaveClass(
+      "bg-background"
+    )
+  })
+
   it("requests covers at the width they render after the portrait crop", () => {
     const { container } = render(<ArticleRail posts={[post()]} />)
     screen.getByRole("link", { name: "Why modular monoliths are winning" })
