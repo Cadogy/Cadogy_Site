@@ -10,7 +10,6 @@ import { HeadingTick } from "@/features/marketing/components/heading-tick"
 import { HeroStage } from "@/features/marketing/components/hero-stage"
 import { LiveStrip } from "@/features/marketing/components/live-strip"
 import { ProcessSteps } from "@/features/marketing/components/process-steps"
-import { ProofStrip } from "@/features/marketing/components/proof-strip"
 import { SectionHeading } from "@/features/marketing/components/section-heading"
 import { ServicesBento } from "@/features/marketing/components/services-bento"
 import { StoryCarousel } from "@/features/marketing/components/story-carousel"
@@ -45,14 +44,14 @@ export default async function HomePage() {
   return (
     <>
       <JsonLd data={[websiteSchema(), faqSchema()]} />
-      <section className="relative isolate flex min-h-[calc(100svh-3.5rem-3.85rem)] flex-col overflow-clip bg-background lg:min-h-[calc(100svh-3.5rem-5.4rem)]">
+      <section className="relative isolate flex min-h-[calc(100svh-3.5rem)] flex-col overflow-clip bg-background lg:min-h-[calc(100svh-3.5rem)]">
         <SignalGrid
           origin={BEHIND_PRODUCT}
           peak={0.32}
           pointer
           className="-z-10 [mask-image:linear-gradient(to_bottom,transparent_45%,black_85%)] opacity-80 lg:[mask-image:radial-gradient(ellipse_55%_75%_at_72%_75%,black_30%,transparent)]"
         />
-        <div className="container-page grid flex-1 grid-rows-[auto_1fr] gap-6 pt-4 md:gap-10 md:pt-12 lg:grid-cols-12 lg:grid-rows-1 lg:pt-0 lg:[--hero-top:max(2rem,calc((100svh-3.5rem-5.4rem-36rem)/2))]">
+        <div className="container-page grid flex-1 grid-rows-[auto_1fr] gap-6 pt-4 md:gap-10 md:pt-12 lg:grid-cols-12 lg:grid-rows-1 lg:pt-0 lg:[--hero-top:max(2rem,calc((100svh-3.5rem-36rem)/2))]">
           <div className="lg:col-span-5 lg:row-start-1 lg:self-start lg:pt-(--hero-top) lg:pb-10">
             <Link
               href={hero.news.href}
@@ -95,7 +94,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <ProofStrip />
 
       <Approach />
 

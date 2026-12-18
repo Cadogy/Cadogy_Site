@@ -1,4 +1,3 @@
-import { siteConfig } from "@/config/site"
 import type { Video } from "@/components/media/video-embed"
 
 export type Service = {
@@ -1072,17 +1071,8 @@ export const displayHost = (url: string) =>
   new URL(url).host.replace(/^www\./, "")
 
 export const studioFigures = [
-  {
-    value: "15+",
-    label: "Years of combined experience",
-    short: "years of experience",
-  },
-  { value: "100+", label: "Projects shipped", short: "projects shipped" },
-  { value: "25+", label: "Clients served", short: "clients" },
-  { value: "10+", label: "Industries served", short: "industries" },
-  {
-    value: String(new Date().getFullYear() - siteConfig.foundingYear),
-    label: "Years in business",
-    short: "years in business",
-  },
-] as const satisfies readonly { value: string; label: string; short: string }[]
+  { value: "15+", label: "Years of combined experience" },
+  { value: "100+", label: "Projects shipped" },
+  { value: "25+", label: "Clients served" },
+  { value: "10+", label: "Industries served" },
+] as const satisfies readonly { value: string; label: string }[]

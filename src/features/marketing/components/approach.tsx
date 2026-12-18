@@ -1,8 +1,9 @@
 import Image from "next/image"
 
 import { siteConfig } from "@/config/site"
+import { RollingNumber } from "@/components/ui/rolling-number"
 
-import { statement } from "../content"
+import { statement, studioFigures } from "../content"
 
 const STAGES = ["Designed", "Reviewed", "Tested", "Shipped"] as const
 
@@ -34,7 +35,10 @@ export function Approach() {
               />
             ))}
           </div>
-          <ol className="mt-6 grid border-l">
+          <ol
+            aria-label="How every change ships"
+            className="mt-6 grid border-l"
+          >
             {STAGES.map((stage, index) => (
               <li
                 key={stage}
@@ -53,6 +57,27 @@ export function Approach() {
             Every change, by one of the founders.
           </p>
         </div>
+      </div>
+      <div className="container-page">
+        <ul
+          aria-label="Track record"
+          className="mt-16 grid grid-cols-2 gap-y-10 border-t pt-10 md:grid-cols-4"
+        >
+          {studioFigures.map((figure) => (
+            <li
+              key={figure.label}
+              className="flex flex-col md:border-l md:pl-8 md:first:border-l-0 md:first:pl-0"
+            >
+              <RollingNumber
+                value={figure.value}
+                className="text-h1 tabular-nums"
+              />
+              <span className="mt-2 text-sm text-muted-foreground">
+                {figure.label}
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )

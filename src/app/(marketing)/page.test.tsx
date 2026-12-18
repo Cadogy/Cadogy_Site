@@ -52,28 +52,26 @@ describe("home page", () => {
     ).toBeInTheDocument()
   })
 
-  it("shows the studio's track record under the hero, linked to the work", async () => {
+  it("backs up how we work with the studio's figures, beside the founders", async () => {
     render(await HomePage())
-    const strip = screen.getByRole("region", { name: "Track record" })
+    const approach = within(
+      screen.getByRole("region", { name: "Our approach" })
+    )
+    const figures = within(approach.getByRole("list", { name: "Track record" }))
 
+    for (const [value, label] of [
+      ["15+", "Years of combined experience"],
+      ["100+", "Projects shipped"],
+      ["25+", "Clients served"],
+      ["10+", "Industries served"],
+    ])
+      expect(figures.getByText(label).closest("li")).toHaveTextContent(
+        value ?? ""
+      )
+    expect(figures.queryByText("Years in business")).not.toBeInTheDocument()
     expect(
-      within(strip).getByRole("link", { name: /15\+\s*years of experience/ })
-    ).toHaveAttribute("href", "/work")
-    expect(
-      within(strip).getByRole("link", { name: /100\+\s*projects shipped/ })
-    ).toHaveAttribute("href", "/work")
-  })
-
-  it("loops the strip on phones without repeating it to screen readers or the keyboard", async () => {
-    render(await HomePage())
-    const strip = screen.getByRole("region", { name: /^Track record$/ })
-
-    expect(
-      within(strip).getAllByRole("link", { name: /projects shipped/ })
-    ).toHaveLength(1)
-    const copy = strip.querySelector('[aria-hidden="true"] a')
-    expect(copy).not.toBeNull()
-    expect(copy).toHaveAttribute("tabindex", "-1")
+      screen.queryByRole("region", { name: "Track record" })
+    ).not.toBeInTheDocument()
   })
 
   it("states how we work, and shows every change passes through accountable people", async () => {
@@ -84,7 +82,9 @@ describe("home page", () => {
       "Senior engineers, start to finish. The people you talk to are the people building your product. Decisions are fast. Nothing gets lost in handoffs. Every change is designed, reviewed and tested by someone accountable for it."
     )
     expect(
-      within(approach)
+      within(
+        within(approach).getByRole("list", { name: "How every change ships" })
+      )
         .getAllByRole("listitem")
         .map((item) => item.textContent)
     ).toEqual(["Designed", "Reviewed", "Tested", "Shipped"])
