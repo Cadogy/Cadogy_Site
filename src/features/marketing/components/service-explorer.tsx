@@ -1,41 +1,15 @@
 "use client"
 
 import { useEffect, useId, useState } from "react"
-import Image from "next/image"
 import { Check } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-import { services, type Service } from "../content"
+import { services } from "../content"
+import { ServiceDemo } from "./service-demos/service-demo"
 
 const indexFromHash = () =>
   services.findIndex((service) => `#${service.slug}` === window.location.hash)
-
-function Capture({
-  service,
-  sizes,
-  eager = false,
-}: {
-  service: Service
-  sizes: string
-  eager?: boolean
-}) {
-  return (
-    <div className="relative isolate aspect-video transform-gpu overflow-hidden rounded-media bg-card">
-      <Image
-        key={service.capture.image}
-        src={service.capture.image}
-        alt={service.capture.alt}
-        fill
-        sizes={sizes}
-        loading={eager ? "eager" : "lazy"}
-        fetchPriority={eager ? "high" : "auto"}
-        quality={85}
-        className="animate-in object-cover object-top duration-300 fade-in motion-reduce:animate-none"
-      />
-    </div>
-  )
-}
 
 export function ServiceExplorer() {
   const id = useId()
@@ -119,7 +93,7 @@ export function ServiceExplorer() {
                     ))}
                   </ul>
                   <div className="mt-6 -ml-10 lg:hidden">
-                    <Capture service={item} sizes="100vw" />
+                    <ServiceDemo key={item.slug} demo={item.demo} />
                   </div>
                 </div>
               ) : null}
@@ -130,11 +104,7 @@ export function ServiceExplorer() {
 
       <div className="hidden lg:col-span-7 lg:block">
         <div className="sticky top-24">
-          <Capture
-            service={service}
-            sizes="(min-width: 1360px) 790px, 58vw"
-            eager
-          />
+          <ServiceDemo key={service.slug} demo={service.demo} />
         </div>
       </div>
     </div>

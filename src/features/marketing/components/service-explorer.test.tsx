@@ -11,7 +11,9 @@ describe("ServiceExplorer", () => {
   it("lists every service, numbered, with the first one open", () => {
     render(<ServiceExplorer />)
 
-    const toggles = screen.getAllByRole("button")
+    const toggles = screen
+      .getAllByRole("heading", { level: 2 })
+      .map((heading) => within(heading).getByRole("button"))
     expect(toggles.map((toggle) => toggle.textContent)).toEqual(
       services.map(
         (service, index) =>
@@ -26,7 +28,7 @@ describe("ServiceExplorer", () => {
     for (const item of services[0]?.includes ?? [])
       expect(within(openService()).getByText(item)).toBeVisible()
     expect(
-      within(openService()).getByRole("img", { name: services[0]?.capture.alt })
+      within(openService()).getByRole("button", { name: "Merge" })
     ).toBeInTheDocument()
   })
 

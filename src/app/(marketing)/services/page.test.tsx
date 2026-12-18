@@ -11,14 +11,16 @@ describe("Services page", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1)
   })
 
-  it("lets visitors explore every service, one at a time, with a real capture", () => {
+  it("lets visitors explore every service, one at a time, with a working demo", () => {
     render(<ServicesPage />)
 
     const list = screen.getByRole("list", { name: "Services" })
-    expect(within(list).getAllByRole("button")).toHaveLength(services.length)
+    expect(within(list).getAllByRole("heading", { level: 2 })).toHaveLength(
+      services.length
+    )
     expect(
-      within(within(list).getByRole("region")).getByRole("img", {
-        name: services[0]?.capture.alt,
+      within(within(list).getByRole("region")).getByRole("button", {
+        name: "Merge",
       })
     ).toBeInTheDocument()
   })

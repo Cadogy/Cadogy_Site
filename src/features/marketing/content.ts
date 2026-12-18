@@ -13,6 +13,8 @@ export type Service = {
     readonly span: "wide" | "narrow"
   }
   readonly tone: "--brand" | "--success" | "--violet" | "--warning"
+  /** The interactive demo shown for this service on /services. */
+  readonly demo: "ship" | "webhooks" | "permission" | "headers"
 }
 
 export type ProcessStep = {
@@ -115,6 +117,7 @@ export const statement = {
 export const services: readonly Service[] = [
   {
     slug: "product-engineering",
+    demo: "ship",
     tone: "--brand",
     title: "Product engineering",
     summary:
@@ -135,6 +138,7 @@ export const services: readonly Service[] = [
   },
   {
     slug: "payments",
+    demo: "webhooks",
     tone: "--success",
     title: "Payments & commerce",
     summary:
@@ -155,6 +159,7 @@ export const services: readonly Service[] = [
   },
   {
     slug: "ai",
+    demo: "permission",
     tone: "--violet",
     title: "AI integration",
     summary:
@@ -175,6 +180,7 @@ export const services: readonly Service[] = [
   },
   {
     slug: "infrastructure",
+    demo: "headers",
     tone: "--warning",
     title: "Infrastructure & security",
     summary:
