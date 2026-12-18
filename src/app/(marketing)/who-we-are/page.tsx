@@ -3,7 +3,6 @@ import Image from "next/image"
 import { CtaBand } from "@/features/marketing/components/cta-band"
 import { FoundersStage } from "@/features/marketing/components/founders-stage"
 import { PrinciplesGrid } from "@/features/marketing/components/principles-grid"
-import { ProofFigures } from "@/features/marketing/components/proof-figures"
 import { SectionHeading } from "@/features/marketing/components/section-heading"
 import { TagList } from "@/features/marketing/components/tag-list"
 import { Mail } from "lucide-react"
@@ -47,7 +46,6 @@ const ABOUT_SECTIONS = [
   { id: "story", label: "Our story" },
   { id: "team", label: "The team" },
   { id: "principles", label: "Principles" },
-  { id: "proof", label: "Proof" },
   { id: "stack", label: "Stack" },
 ] as const
 
@@ -185,22 +183,6 @@ export default function AboutPage() {
               />
               <div className="mt-10">
                 <PrinciplesGrid />
-              </div>
-            </section>
-
-            <section
-              id="proof"
-              aria-labelledby="proof-title"
-              className="mt-20 scroll-mt-24 border-t pt-12"
-            >
-              <SectionHeading
-                tick={false}
-                id="proof-title"
-                title="The track record."
-                lead="What two senior engineers have built, shipped and kept running."
-              />
-              <div className="mt-10">
-                <ProofFigures />
               </div>
             </section>
 

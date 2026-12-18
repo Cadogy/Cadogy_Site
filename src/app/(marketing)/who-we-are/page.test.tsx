@@ -31,23 +31,14 @@ describe("About page", () => {
       const target = link.getAttribute("href")?.slice(1) ?? ""
       expect(container.querySelector(`#${target}`)).not.toBeNull()
     }
-    expect(within(index).getAllByRole("link")).toHaveLength(5)
+    expect(within(index).getAllByRole("link")).toHaveLength(4)
   })
 
-  it("shows the studio's track record", () => {
+  it("keeps the track record off the page for now", () => {
     render(<AboutPage />)
-    const proof = screen.getByRole("region", { name: /The track record/ })
-    const figure = (label: string) =>
-      within(proof).getByText(label).closest("div") ?? document.body
 
     expect(
-      within(figure("Years of combined experience")).getByText("15+")
-    ).toBeVisible()
-    expect(within(figure("Projects shipped")).getByText("100+")).toBeVisible()
-    expect(within(figure("Clients served")).getByText("25+")).toBeVisible()
-    expect(within(figure("Industries served")).getByText("10+")).toBeVisible()
-    expect(figure("Years in business")).toHaveTextContent(
-      String(new Date().getFullYear() - 2020)
-    )
+      screen.queryByRole("region", { name: /The track record/ })
+    ).not.toBeInTheDocument()
   })
 })
