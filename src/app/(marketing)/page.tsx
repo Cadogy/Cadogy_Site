@@ -78,8 +78,7 @@ export default async function HomePage() {
               </Button>
             </div>
             <p className="mt-5 text-sm text-muted-foreground md:mt-6 [@media(max-height:820px)]:hidden">
-              Founded {siteConfig.foundingYear} · Run by its founders ·{" "}
-              {siteConfig.location.label}
+              Founded {siteConfig.foundingYear}
             </p>
           </div>
           <div className="relative min-h-16 lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:flex lg:min-h-0 lg:self-stretch lg:pt-(--hero-top)">

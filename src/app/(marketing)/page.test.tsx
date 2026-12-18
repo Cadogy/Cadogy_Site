@@ -133,9 +133,8 @@ describe("home page", () => {
     expect(
       screen.getByRole("link", { name: /New.*Sidecar for OpenCode/ })
     ).toHaveAttribute("href", "/work/opencode-sidecar")
-    expect(container.textContent).toContain(
-      "Founded 2020 · Run by its founders · South Florida"
-    )
+    expect(container.textContent).toContain("Founded 2020")
+    expect(container.textContent).not.toContain("Run by its founders")
   })
 
   it("summarizes the process and links to the full version with examples", async () => {
