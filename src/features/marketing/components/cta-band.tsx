@@ -14,13 +14,13 @@ export function CtaBand() {
   return (
     <section
       aria-labelledby="cta-title"
-      className="relative isolate overflow-clip border-t section-tight"
+      className="relative isolate overflow-clip border-t bg-background section-tight"
     >
       <SignalGrid
         origin={BEHIND_ACTIONS}
         peak={0.3}
         base={0.012}
-        className="-z-10 [mask-image:linear-gradient(to_bottom,transparent,black_60%)] md:[mask-image:radial-gradient(ellipse_45%_100%_at_85%_100%,black_20%,transparent)]"
+        className="-z-10 [mask-image:linear-gradient(to_bottom,transparent,black_60%)] md:[mask-image:radial-gradient(ellipse_45%_120%_at_82%_100%,black_20%,transparent)]"
       />
       <div className="container-page flex flex-col justify-between gap-8 md:flex-row md:items-center">
         <h2 id="cta-title" className="relative max-w-2xl text-h2">
@@ -35,7 +35,7 @@ export function CtaBand() {
               <ChevronRight className="size-4" aria-hidden="true" />
             </Link>
           </Button>
-          <Button asChild variant="secondary">
+          <Button asChild variant="secondary" className="bg-background">
             <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
           </Button>
         </div>

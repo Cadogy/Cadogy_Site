@@ -1,8 +1,8 @@
 import "@/styles/globals.css"
 
 import type { Metadata, Viewport } from "next"
+import { Inter } from "next/font/google"
 import { GeistMono } from "geist/font/mono"
-import { GeistSans } from "geist/font/sans"
 
 import { env } from "@/env"
 import { siteConfig } from "@/config/site"
@@ -16,6 +16,13 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
 }
+
+const inter = Inter({
+  subsets: ["latin"],
+  axes: ["opsz"],
+  display: "swap",
+  variable: "--font-inter",
+})
 
 const defaultTitle = `${siteConfig.name} · ${siteConfig.tagline}`
 
@@ -55,7 +62,7 @@ export default function RootLayout({
       lang="en"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={cn(GeistSans.variable, GeistMono.variable)}
+      className={cn(inter.variable, GeistMono.variable)}
     >
       <body className="min-h-dvh bg-background font-sans">{children}</body>
     </html>

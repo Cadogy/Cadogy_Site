@@ -57,3 +57,24 @@ export const pointerGlow = ({
   pointer
     ? Math.max(0, 1 - Math.hypot(pointer.x - x, pointer.y - y) / radius) ** 2
     : 0
+
+export const gridLayout = ({
+  width,
+  height,
+  cell,
+  origin,
+}: {
+  width: number
+  height: number
+  cell: number
+  origin: readonly [number, number]
+}) => {
+  const columns = Math.floor(width / cell)
+  const rows = Math.floor(height / cell)
+  return {
+    columns,
+    rows,
+    offsetX: (width - columns * cell) * origin[0],
+    offsetY: (height - rows * cell) * origin[1],
+  }
+}

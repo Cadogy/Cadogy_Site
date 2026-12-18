@@ -33,7 +33,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/",
 })
 
-const BEHIND_PRODUCT = [0.72, 0.9] as const
+const ABOVE_PRODUCT = [0.78, 0.25] as const
 
 export default async function HomePage() {
   const [posts, liveSignals] = await Promise.all([
@@ -46,12 +46,12 @@ export default async function HomePage() {
       <JsonLd data={[websiteSchema(), faqSchema()]} />
       <section className="relative isolate flex min-h-[calc(100svh-3.5rem)] flex-col overflow-clip bg-background lg:min-h-[calc(100svh-3.5rem)]">
         <SignalGrid
-          origin={BEHIND_PRODUCT}
+          origin={ABOVE_PRODUCT}
           peak={0.32}
           pointer
-          className="-z-10 [mask-image:linear-gradient(to_bottom,transparent_45%,black_85%)] opacity-80 lg:[mask-image:radial-gradient(ellipse_55%_75%_at_72%_75%,black_30%,transparent)]"
+          className="-z-10 [mask-image:linear-gradient(to_bottom,transparent_45%,black_85%)] opacity-80 lg:[mask-image:radial-gradient(ellipse_50%_55%_at_78%_25%,black_30%,transparent)]"
         />
-        <div className="container-page grid flex-1 grid-rows-[auto_1fr] gap-6 pt-4 md:gap-10 md:pt-12 lg:grid-cols-12 lg:grid-rows-1 lg:pt-0 lg:[--hero-top:max(2rem,calc((100svh-3.5rem-36rem)/2))]">
+        <div className="container-page grid flex-1 grid-rows-[auto_1fr] gap-6 pt-4 md:gap-10 md:pt-12 lg:grid-cols-12 lg:grid-rows-1 lg:pt-0 lg:[--hero-top:clamp(2rem,calc((100svh-3.5rem-36rem)/2),5rem)]">
           <div className="lg:col-span-5 lg:row-start-1 lg:self-start lg:pt-(--hero-top) lg:pb-10">
             <Link
               href={hero.news.href}
@@ -86,7 +86,7 @@ export default async function HomePage() {
               Founded {siteConfig.foundingYear}
             </p>
           </div>
-          <div className="relative min-h-16 lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:flex lg:min-h-0 lg:self-stretch lg:pt-(--hero-top)">
+          <div className="relative min-h-16 lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:flex lg:min-h-0 lg:self-stretch lg:pt-[calc(var(--hero-top)+17rem)]">
             <div className="absolute inset-0 lg:static lg:flex lg:w-full">
               <HeroStage alt={hero.imageAlt} />
             </div>

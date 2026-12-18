@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
 
-import { pointerGlow, streakGlow, sweepGlow } from "./signal-patterns"
+import {
+  gridLayout,
+  pointerGlow,
+  streakGlow,
+  sweepGlow,
+} from "./signal-patterns"
 
 const COLUMNS = 60
 const ROWS = 24
@@ -85,5 +90,43 @@ describe("pointerGlow", () => {
 
   it("does nothing when there is no pointer", () => {
     expect(pointerGlow({ x: 0, y: 0, pointer: null, radius: 120 })).toBe(0)
+  })
+})
+
+describe("gridLayout", () => {
+  it("draws only whole cells, never a sliver at an edge", () => {
+    const layout = gridLayout({
+      width: 1000,
+      height: 310,
+      cell: 22,
+      origin: [1, 1],
+    })
+
+    expect(layout.columns).toBe(45)
+    expect(layout.rows).toBe(14)
+    expect(layout.offsetX + layout.columns * 22).toBeLessThanOrEqual(1000)
+    expect(layout.offsetY + layout.rows * 22).toBeLessThanOrEqual(310)
+    expect(layout.offsetX).toBeGreaterThanOrEqual(0)
+    expect(layout.offsetY).toBeGreaterThanOrEqual(0)
+  })
+
+  it("sits flush against the corner it grows from", () => {
+    const bottomRight = gridLayout({
+      width: 1000,
+      height: 310,
+      cell: 22,
+      origin: [1, 1],
+    })
+    expect(bottomRight.offsetX + bottomRight.columns * 22).toBe(1000)
+    expect(bottomRight.offsetY + bottomRight.rows * 22).toBe(310)
+
+    const topLeft = gridLayout({
+      width: 1000,
+      height: 310,
+      cell: 22,
+      origin: [0, 0],
+    })
+    expect(topLeft.offsetX).toBe(0)
+    expect(topLeft.offsetY).toBe(0)
   })
 })

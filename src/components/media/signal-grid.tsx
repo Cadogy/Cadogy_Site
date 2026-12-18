@@ -4,7 +4,13 @@ import { useEffect, useRef } from "react"
 
 import { cn } from "@/lib/utils"
 
-import { noise, pointerGlow, streakGlow, sweepGlow } from "./signal-patterns"
+import {
+  gridLayout,
+  noise,
+  pointerGlow,
+  streakGlow,
+  sweepGlow,
+} from "./signal-patterns"
 
 const FRAME_MS = 50
 const CORNER = [1, 1] as const
@@ -76,8 +82,12 @@ export function SignalGrid({
       const { width, height } = size
       context.clearRect(0, 0, width, height)
       const t = time / 1000
-      const columns = Math.ceil(width / cell)
-      const rows = Math.ceil(height / cell)
+      const { columns, rows, offsetX, offsetY } = gridLayout({
+        width,
+        height,
+        cell,
+        origin,
+      })
       const [ox, oy] = origin
       const fromX = width * ox
       const fromY = height * oy
@@ -87,8 +97,8 @@ export function SignalGrid({
       )
       for (let col = 0; col < columns; col++) {
         for (let row = 0; row < rows; row++) {
-          const x = col * cell
-          const y = row * cell
+          const x = offsetX + col * cell
+          const y = offsetY + row * cell
           const seed = noise(col, row)
           const distance = Math.hypot(fromX - x, fromY - y) / reach
           const wave = 0.5 + 0.5 * Math.sin(t * 0.9 - distance * 14 + seed * 2)

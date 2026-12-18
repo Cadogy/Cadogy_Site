@@ -19,7 +19,7 @@ import { Logo } from "./logo"
 import { NavLink } from "./nav-link"
 
 const headerLinkClass =
-  "inline-flex min-h-10 items-center rounded-control px-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
+  "inline-flex min-h-10 items-center rounded-control px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
 
 function MobileMenu() {
   const [open, setOpen] = useState(false)
