@@ -18,6 +18,8 @@ export type Service = {
 export type ProcessStep = {
   readonly title: string
   readonly body: string
+  /** What the client receives at this step, shown on /services. */
+  readonly deliverables: readonly string[]
   readonly example: { readonly image: string; readonly alt: string }
 }
 export type Principle = { readonly title: string; readonly body: string }
@@ -29,6 +31,8 @@ export type CaseStudy = {
   readonly links: readonly string[]
   readonly status?: string
   readonly category: string
+  /** Whether we own the product or built it for a client. */
+  readonly relationship: "Our product" | "Client work"
   readonly summary: string
   readonly role: string
   readonly image: string
@@ -43,6 +47,8 @@ export type CaseStudy = {
     readonly image?: string
     /** How the story card crops its image, e.g. "object-right-top". */
     readonly focus?: string
+    /** How the narrower featured tile on /work crops it, when that differs. */
+    readonly featuredFocus?: string
   }
   /** The situation, as prose. The first paragraph is set large. */
   readonly challenge: readonly string[]
@@ -193,6 +199,10 @@ export const processSteps: readonly ProcessStep[] = [
   {
     title: "Specify",
     body: "We turn your goals into a written spec with clear scope, milestones and acceptance criteria, so you know what you get before we write code.",
+    deliverables: [
+      "A written spec with scope, milestones and acceptance criteria",
+      "One clear price and a delivery schedule, agreed before work starts",
+    ],
     example: {
       image: "/images/studio/process-specify.webp",
       alt: "An excerpt from one of our specifications: the business rules for invoicing, each backed by a test",
@@ -201,6 +211,11 @@ export const processSteps: readonly ProcessStep[] = [
   {
     title: "Build",
     body: "We ship in small, tested increments you can review every week. Senior engineers make every decision and review every change before it ships.",
+    deliverables: [
+      "A working increment to review every week",
+      "Every change reviewed and tested before it ships",
+      "Typed, tested, documented code you own outright",
+    ],
     example: {
       image: "/images/studio/process-build.webp",
       alt: "A real test run of our billing code: 227 tests passing, including the invoice lifecycle rules",
@@ -209,6 +224,10 @@ export const processSteps: readonly ProcessStep[] = [
   {
     title: "Run",
     body: "We launch, monitor and keep improving what we build. We operate our own products the same way, so production is where we're most at home.",
+    deliverables: [
+      "Launch, monitoring and maintenance",
+      "Ongoing improvements, billed monthly",
+    ],
     example: {
       image: "/images/studio/process-run.webp",
       alt: "The public changelog of Sidecar for OpenCode, listing the improvements in each release since launch",
@@ -237,9 +256,22 @@ export const principles: readonly Principle[] = [
 
 export const waysToWork = {
   options: [
-    { id: "fixed", title: "Fixed-scope projects", note: "Most projects" },
-    { id: "partnership", title: "Ongoing partnership" },
-    { id: "advisory", title: "Technical advisory" },
+    {
+      id: "fixed",
+      title: "Fixed-scope projects",
+      note: "Most projects",
+      action: { label: "Start a project", href: "/contact" },
+    },
+    {
+      id: "partnership",
+      title: "Ongoing partnership",
+      action: { label: "Plan a partnership", href: "/contact" },
+    },
+    {
+      id: "advisory",
+      title: "Technical advisory",
+      action: { label: "Ask for advice", href: "/contact" },
+    },
   ],
   rows: [
     {
@@ -277,6 +309,7 @@ export const caseStudies: readonly CaseStudy[] = [
     website: "https://playerbay.com",
     links: [],
     category: "Marketplace",
+    relationship: "Our product",
     summary:
       "A marketplace where players buy and sell game accounts, items, in-game currency and keys, with the buyer's money held until the goods arrive. We designed it, built it and run it, in 25 languages.",
     role: "Product, engineering and operations — designed, built and run in-house.",
@@ -414,6 +447,7 @@ export const caseStudies: readonly CaseStudy[] = [
       "https://github.com/charlesknapp/opencode-sidecar",
     ],
     category: "Developer tool",
+    relationship: "Our product",
     summary:
       "A free, open-source VS Code extension that gives the OpenCode coding agent a proper chat panel beside your code, with every step it takes on one timeline and nothing approved without you.",
     role: "Product, design and engineering — built, released and maintained by Cadogy under the MIT license.",
@@ -547,6 +581,7 @@ export const caseStudies: readonly CaseStudy[] = [
     links: [],
     status: "In private preview ahead of launch",
     category: "Wellness brand",
+    relationship: "Client work",
     summary:
       "The website for a new midlife wellness brand for women: warm, botanical and careful with every claim, built to grow a waitlist now and open on launch day.",
     role: "Website design, engineering and launch preparation, built around the brand's own identity.",
@@ -676,6 +711,7 @@ export const caseStudies: readonly CaseStudy[] = [
     website: "https://www.disciplesinsurance.com",
     links: [],
     category: "Insurance broker",
+    relationship: "Client work",
     summary:
       "The website for an independent Arizona insurance broker who explains coverage before he sells it: plain-language pages for every policy, articles he publishes himself and his quoting tool a click away.",
     role: "Website design, engineering, content management and ongoing care.",
@@ -692,6 +728,7 @@ export const caseStudies: readonly CaseStudy[] = [
       tone: "disciples",
       image: "/images/studio/disciples-home-story.webp",
       focus: "object-right-top",
+      featuredFocus: "object-left-top",
     },
     challenge: [
       "Jack Adams founded Disciples Insurance because he was tired of seeing insurance treated like a transaction instead of a relationship. He's an independent broker in Phoenix, and his approach is simple: explain the coverage plainly, then help people choose.",
@@ -807,6 +844,7 @@ export const caseStudies: readonly CaseStudy[] = [
     website: "https://odenjh.com",
     links: [],
     category: "Luxury retail",
+    relationship: "Client work",
     summary:
       "A fine jewelry and Swiss watch boutique in Jackson Hole, in the heart of the Tetons. Since 2023 we've looked after its technology end to end: the website and catalog, email, security, brand outreach and hiring.",
     role: "Long-term technology partner: website, catalog, email, security, brand outreach and hiring support.",

@@ -1,11 +1,15 @@
 import { useId } from "react"
+import Link from "next/link"
+import { ChevronRight } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
 
 type Option = {
   readonly id: string
   readonly title: string
   readonly note?: string
+  readonly action?: { readonly label: string; readonly href: string }
 }
 
 type Row = {
@@ -26,7 +30,21 @@ export function ComparisonTable({
 }) {
   const id = useId()
   const highlighted = (index: number) => options[index]?.id === highlight
-  const lastRow = rows.length - 1
+  const hasActions = options.some((option) => option.action)
+  const lastRow = hasActions ? -1 : rows.length - 1
+  const actionOf = (option: Option, index: number) =>
+    option.action ? (
+      <Button
+        asChild
+        variant={highlighted(index) ? "default" : "secondary"}
+        className="self-start"
+      >
+        <Link href={option.action.href}>
+          {option.action.label}
+          <ChevronRight className="size-4" aria-hidden="true" />
+        </Link>
+      </Button>
+    ) : null
 
   return (
     <>
@@ -80,6 +98,24 @@ export function ComparisonTable({
             </tr>
           ))}
         </tbody>
+        {hasActions ? (
+          <tfoot>
+            <tr>
+              <td className="border-t" />
+              {options.map((option, index) => (
+                <td
+                  key={option.id}
+                  className={cn(
+                    "border-t px-6 pt-5 pb-6",
+                    highlighted(index) && "rounded-b-media bg-card"
+                  )}
+                >
+                  {actionOf(option, index)}
+                </td>
+              ))}
+            </tr>
+          </tfoot>
+        ) : null}
       </table>
 
       <div className="grid gap-12 lg:hidden">
@@ -103,6 +139,9 @@ export function ComparisonTable({
                 </div>
               ))}
             </dl>
+            {option.action ? (
+              <div className="mt-5 flex">{actionOf(option, index)}</div>
+            ) : null}
           </div>
         ))}
       </div>

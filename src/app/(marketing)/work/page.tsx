@@ -1,8 +1,12 @@
+import { Suspense } from "react"
 import type { Metadata } from "next"
 import { CtaBand } from "@/features/marketing/components/cta-band"
+import { FilteredWork } from "@/features/marketing/components/filtered-work"
 import { PageHeader } from "@/features/marketing/components/page-header"
-import { StoryCard } from "@/features/marketing/components/story-card"
-import { caseStudies } from "@/features/marketing/content"
+import {
+  WorkFilterTabs,
+  WorkGrid,
+} from "@/features/marketing/components/work-tiles"
 
 import { pageMetadata } from "@/lib/seo/page-metadata"
 import { breadcrumbSchema } from "@/lib/seo/structured-data"
@@ -20,21 +24,33 @@ export default function WorkPage() {
       <JsonLd data={[breadcrumbSchema([{ name: "Work", path: "/work" }])]} />
       <PageHeader
         label="Work"
+        signal
         title="Software we've built"
         accent="and still run."
-        lead="We'd rather show than tell. These are products we designed, built and still run today, from a live marketplace to open-source developer tools."
-      />
-      <section className="container-page pb-24 md:pb-32">
-        <ul aria-label="Case studies" className="grid gap-6">
-          {caseStudies.map((study) => (
-            <StoryCard
-              key={study.slug}
-              study={study}
-              headingLevel={2}
-              className="reveal"
+        lead="We'd rather show than tell. Here are our own products and the sites we build and look after for clients, from a live marketplace to a jewelry boutique's showroom."
+      >
+        <Suspense fallback={<WorkFilterTabs filter="all" />}>
+          <FilteredWork
+            views={{
+              all: <WorkFilterTabs filter="all" />,
+              products: <WorkFilterTabs filter="products" />,
+              client: <WorkFilterTabs filter="client" />,
+            }}
+          />
+        </Suspense>
+      </PageHeader>
+      <section className="border-t pt-12 pb-24 md:pt-16 md:pb-32">
+        <div className="container-page">
+          <Suspense fallback={<WorkGrid filter="all" />}>
+            <FilteredWork
+              views={{
+                all: <WorkGrid filter="all" />,
+                products: <WorkGrid filter="products" />,
+                client: <WorkGrid filter="client" />,
+              }}
             />
-          ))}
-        </ul>
+          </Suspense>
+        </div>
       </section>
       <CtaBand />
     </>

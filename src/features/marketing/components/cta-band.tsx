@@ -2,8 +2,8 @@ import Link from "next/link"
 import { ChevronRight } from "lucide-react"
 
 import { siteConfig } from "@/config/site"
-import { SignalGrid } from "@/components/media/signal-grid"
 import { Button } from "@/components/ui/button"
+import { SignalGrid } from "@/components/media/signal-grid"
 
 import { contactCta } from "../content"
 import { HeadingTick } from "./heading-tick"

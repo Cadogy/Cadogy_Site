@@ -25,7 +25,6 @@ import { TextLink } from "@/components/ui/text-link"
 import { SignalGrid } from "@/components/media/signal-grid"
 import { JsonLd } from "@/components/seo/json-ld"
 
-
 export const metadata: Metadata = pageMetadata({
   title: `${siteConfig.name} · Senior software studio for web apps, payments and platforms`,
   absoluteTitle: true,
@@ -117,7 +116,7 @@ export default async function HomePage() {
             lead="Every engagement runs the same way: clear scope, steady progress you can see, and software that keeps working long after launch."
           />
           <div className="mt-12">
-            <ProcessSteps withExamples />
+            <ProcessSteps detail="examples" />
           </div>
           <TextLink href="/services#process" className="mt-8">
             More on how we work

@@ -1,4 +1,4 @@
-import { caseStudies, services } from "@/features/marketing/content"
+import { services } from "@/features/marketing/content"
 import { render, screen, within } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 
@@ -20,14 +20,15 @@ describe("SiteFooter", () => {
     )
   })
 
-  it("links to every case study", async () => {
+  it("leaves the case studies to the Work page instead of listing them", async () => {
     render(await SiteFooter())
 
-    caseStudies.forEach((study) =>
-      expect(
-        column("Work").getByRole("link", { name: study.name })
-      ).toHaveAttribute("href", `/work/${study.slug}`)
-    )
+    expect(
+      screen.queryByRole("navigation", { name: "Work" })
+    ).not.toBeInTheDocument()
+    expect(
+      column("Studio").getByRole("link", { name: "Work" })
+    ).toHaveAttribute("href", "/work")
   })
 
   it("keeps the legal pages and client sign-in a click away", async () => {

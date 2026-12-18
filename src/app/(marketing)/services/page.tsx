@@ -32,13 +32,19 @@ export default function ServicesPage() {
       />
       <PageHeader
         label="Services"
+        signal
         title="Everything it takes to ship"
         accent="and run serious software."
         lead="A senior team, a disciplined process and a track record in production. Bring us a product to build, a system to fix or a decision to make."
       />
 
-      <section aria-label="Services" className="container-page pb-24 md:pb-32">
-        <ServiceExplorer />
+      <section
+        aria-label="Services"
+        className="border-t pt-12 pb-24 md:pt-16 md:pb-32"
+      >
+        <div className="container-page">
+          <ServiceExplorer />
+        </div>
       </section>
 
       <section
@@ -53,7 +59,7 @@ export default function ServicesPage() {
             lead="The same three steps whether we're building a product from scratch or hardening one you already have."
           />
           <div className="mt-14">
-            <ProcessSteps withExamples />
+            <ProcessSteps detail="deliverables" />
           </div>
         </div>
       </section>

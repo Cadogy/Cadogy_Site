@@ -1,6 +1,6 @@
 import { cacheLife } from "next/cache"
 import Link from "next/link"
-import { caseStudies, services } from "@/features/marketing/content"
+import { services } from "@/features/marketing/content"
 import { FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa6"
 
 import { siteConfig } from "@/config/site"
@@ -16,13 +16,6 @@ const columns = [
     links: services.map((service) => ({
       label: service.title,
       href: `/services#${service.slug}`,
-    })),
-  },
-  {
-    title: "Work",
-    links: caseStudies.map((study) => ({
-      label: study.name,
-      href: `/work/${study.slug}`,
     })),
   },
   {
@@ -80,7 +73,7 @@ export async function SiteFooter() {
             {siteConfig.email}
           </a>
         </div>
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:col-span-9 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4 lg:col-span-9">
           {columns.map((column) => (
             <nav key={column.title} aria-label={column.title}>
               <p className="text-sm text-muted-foreground">{column.title}</p>

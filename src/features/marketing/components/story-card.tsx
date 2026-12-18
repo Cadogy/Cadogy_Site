@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 
 import type { CaseStudy } from "../content"
 
-const TONES = {
+export const STORY_TONES = {
   playerbay: "bg-story-playerbay",
   sidecar: "bg-story-sidecar",
   "graceful-era": "bg-story-graceful-era",
@@ -37,10 +37,11 @@ export function StoryCard({
       <div
         className={cn(
           "flex flex-col p-6 text-white sm:p-10 lg:p-12",
-          TONES[study.story.tone]
+          STORY_TONES[study.story.tone]
         )}
       >
         <p className="text-sm font-medium text-white/80">{study.name}</p>
+        <p className="mt-1 text-sm text-white/60">{`${study.relationship} · ${study.category}`}</p>
         <Heading className="mt-4 text-h2 text-white">
           {study.story.headline}
         </Heading>
@@ -80,15 +81,13 @@ export function StoryCard({
           sizes="(min-width: 768px) 45vw, 90vw"
           quality={85}
           draggable={false}
-          className={cn(
-            "object-cover",
-            study.story.focus ??
-              (study.story.tone === "playerbay"
-                ? "object-left-top"
-                : "object-top")
-          )}
+          className={cn("object-cover", storyFocus(study))}
         />
       </div>
     </li>
   )
 }
+
+export const storyFocus = (study: CaseStudy) =>
+  study.story.focus ??
+  (study.story.tone === "playerbay" ? "object-left-top" : "object-top")
