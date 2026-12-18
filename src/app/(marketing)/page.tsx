@@ -4,6 +4,7 @@ import { Approach } from "@/features/marketing/components/approach"
 import { ArrowLink } from "@/features/marketing/components/arrow-link"
 import { ArticleRail } from "@/features/marketing/components/article-rail"
 import { CtaBand } from "@/features/marketing/components/cta-band"
+import { FaqContact } from "@/features/marketing/components/faq-contact"
 import { FaqList } from "@/features/marketing/components/faq-list"
 import { HeadingTick } from "@/features/marketing/components/heading-tick"
 import { HeroStage } from "@/features/marketing/components/hero-stage"
@@ -116,10 +117,10 @@ export default async function HomePage() {
             lead="Every engagement runs the same way: clear scope, steady progress you can see, and software that keeps working long after launch."
           />
           <div className="mt-12">
-            <ProcessSteps />
+            <ProcessSteps withExamples />
           </div>
           <TextLink href="/services#process" className="mt-8">
-            See each step with a real example
+            More on how we work
           </TextLink>
         </div>
       </section>
@@ -148,11 +149,14 @@ export default async function HomePage() {
         className="border-t section"
       >
         <div className="container-page grid gap-12 lg:grid-cols-12">
-          <h2 id="faq-title" className="relative text-h2 lg:col-span-4">
-            <HeadingTick />
-            Questions,{" "}
-            <span className="block text-muted-foreground">answered.</span>
-          </h2>
+          <div className="lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
+            <h2 id="faq-title" className="relative text-h2">
+              <HeadingTick />
+              Questions,{" "}
+              <span className="block text-muted-foreground">answered.</span>
+            </h2>
+            <FaqContact />
+          </div>
           <div className="lg:col-span-8">
             <FaqList />
           </div>

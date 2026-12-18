@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const textLinkClass =
-  "inline-flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+  "inline-flex min-h-11 items-center gap-1.5 text-sm text-brand transition-colors hover:text-foreground"
 
 export function TextLink({
   href,

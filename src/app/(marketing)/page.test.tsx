@@ -118,6 +118,19 @@ describe("home page", () => {
     ).toBeTruthy()
   })
 
+  it("offers a direct line to the founders beside the questions", async () => {
+    render(await HomePage())
+    const faq = screen.getByRole("region", { name: /Questions/ })
+
+    expect(
+      within(faq).getByRole("img", { name: "Charles Knapp" })
+    ).toBeInTheDocument()
+    expect(within(faq).getByRole("img", { name: "Dylan Safra" })).toBeInTheDocument()
+    expect(
+      within(faq).getByRole("link", { name: "hello@cadogy.com" })
+    ).toHaveAttribute("href", "mailto:hello@cadogy.com")
+  })
+
   it("leaves the writing section out when the blog is unavailable", async () => {
     latestPosts.value = []
     render(await HomePage())
@@ -137,15 +150,23 @@ describe("home page", () => {
     expect(container.textContent).not.toContain("Run by its founders")
   })
 
-  it("summarizes the process and links to the full version with examples", async () => {
+  it("shows each process step with real work and links to the full process", async () => {
     render(await HomePage())
     const process = screen.getByRole("region", {
       name: /A disciplined process/,
     })
 
-    expect(within(process).queryByRole("img")).not.toBeInTheDocument()
     expect(
-      within(process).getByRole("link", { name: /See each step/ })
+      within(process).getByRole("img", { name: /business rules for invoicing/ })
+    ).toBeInTheDocument()
+    expect(
+      within(process).getByRole("img", { name: /227 tests passing/ })
+    ).toBeInTheDocument()
+    expect(
+      within(process).getByRole("img", { name: /changelog of Sidecar/ })
+    ).toBeInTheDocument()
+    expect(
+      within(process).getByRole("link", { name: "More on how we work" })
     ).toHaveAttribute("href", "/services#process")
   })
 
