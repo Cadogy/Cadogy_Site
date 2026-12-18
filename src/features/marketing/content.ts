@@ -254,6 +254,63 @@ export const principles: readonly Principle[] = [
   },
 ]
 
+/** What sits under four things customers see, on /services. Every item restates scope named in the services or case studies. */
+export const waterline = {
+  surface: [
+    {
+      label: "A checkout button",
+      mock: "checkout",
+      beneath: [
+        "Idempotent webhooks",
+        "Reconciliation and audit trails",
+        "Escrow and held funds",
+        "Seller payouts",
+        "Disputes and refunds",
+        "Fraud review",
+        "Bot protection",
+        "Monitoring and alerting",
+        "Tests for every business rule",
+      ],
+    },
+    {
+      label: "A sign-in form",
+      mock: "sign-in",
+      beneath: [
+        "Access control",
+        "Bot protection",
+        "Edge security",
+        "Monitoring and alerting",
+        "Incident response",
+        "Tests for every business rule",
+      ],
+    },
+    {
+      label: "An admin dashboard",
+      mock: "dashboard",
+      beneath: [
+        "Access control",
+        "Reconciliation and audit trails",
+        "Background jobs",
+        "Real-time features",
+        "Tests for every business rule",
+        "A typed codebase you own",
+      ],
+    },
+    {
+      label: "An AI assistant",
+      mock: "assistant",
+      beneath: [
+        "Evaluation and guardrails",
+        "Cost controls",
+        "Access control",
+        "Background jobs",
+        "Monitoring and alerting",
+        "A typed codebase you own",
+      ],
+    },
+  ],
+} as const
+
 export const waysToWork = {
   options: [
     {

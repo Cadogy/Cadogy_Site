@@ -220,6 +220,12 @@
   }
 }
 
+@keyframes fill-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 @keyframes digit-in {
   from {
     opacity: 0;

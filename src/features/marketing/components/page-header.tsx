@@ -7,14 +7,14 @@ export function PageHeader({
   title,
   accent,
   lead,
-  signal = false,
+  signal,
   children,
 }: {
   label: string
   title: string
   accent?: string
   lead: string
-  signal?: boolean
+  signal?: "wave" | "streaks" | "sweep"
   children?: React.ReactNode
 }) {
   const header = (
@@ -40,6 +40,8 @@ export function PageHeader({
         origin={FROM_TOP_RIGHT}
         peak={0.3}
         base={0.012}
+        mode={signal}
+        pointer
         className="-z-10 [mask-image:radial-gradient(ellipse_45%_30%_at_100%_0%,black_10%,transparent)] lg:[mask-image:radial-gradient(ellipse_45%_80%_at_100%_30%,black_20%,transparent)]"
       />
       {header}

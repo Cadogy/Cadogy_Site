@@ -34,7 +34,7 @@ describe("PlayerBay case study", () => {
     await renderPlayerBay()
     const flow = screen.getByRole("region", { name: "How an order works" })
 
-    expect(within(flow).getAllByRole("listitem").length).toBeGreaterThanOrEqual(
+    expect(within(flow).getAllByRole("tab").length).toBeGreaterThanOrEqual(
       5
     )
   })
@@ -178,7 +178,7 @@ describe("Graceful Era Vitality case study", () => {
     await renderGracefulEra()
     const flow = screen.getByRole("region", { name: "How the launch works" })
 
-    expect(within(flow).getAllByRole("listitem").length).toBeGreaterThanOrEqual(
+    expect(within(flow).getAllByRole("tab").length).toBeGreaterThanOrEqual(
       5
     )
   })
@@ -233,7 +233,7 @@ describe("Disciples Insurance case study", () => {
     await renderDisciples()
     const flow = screen.getByRole("region", { name: "How a change goes live" })
 
-    expect(within(flow).getAllByRole("listitem").length).toBeGreaterThanOrEqual(
+    expect(within(flow).getAllByRole("tab").length).toBeGreaterThanOrEqual(
       5
     )
   })

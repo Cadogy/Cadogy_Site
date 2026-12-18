@@ -24,7 +24,7 @@ export default function WorkPage() {
       <JsonLd data={[breadcrumbSchema([{ name: "Work", path: "/work" }])]} />
       <PageHeader
         label="Work"
-        signal
+        signal="streaks"
         title="Software we've built"
         accent="and still run."
         lead="We'd rather show than tell. Here are our own products and the sites we build and look after for clients, from a live marketplace to a jewelry boutique's showroom."

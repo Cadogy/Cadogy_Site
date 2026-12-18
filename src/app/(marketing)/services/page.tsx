@@ -4,6 +4,7 @@ import { PageHeader } from "@/features/marketing/components/page-header"
 import { ProcessSteps } from "@/features/marketing/components/process-steps"
 import { SectionHeading } from "@/features/marketing/components/section-heading"
 import { ServiceExplorer } from "@/features/marketing/components/service-explorer"
+import { Waterline } from "@/features/marketing/components/waterline"
 import { waysToWork } from "@/features/marketing/content"
 
 import { pageMetadata } from "@/lib/seo/page-metadata"
@@ -32,7 +33,7 @@ export default function ServicesPage() {
       />
       <PageHeader
         label="Services"
-        signal
+        signal="sweep"
         title="Everything it takes to ship"
         accent="and run serious software."
         lead="A senior team, a disciplined process and a track record in production. Bring us a product to build, a system to fix or a decision to make."
@@ -46,6 +47,8 @@ export default function ServicesPage() {
           <ServiceExplorer />
         </div>
       </section>
+
+      <Waterline />
 
       <section
         id="process"

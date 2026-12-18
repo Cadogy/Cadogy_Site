@@ -16,7 +16,7 @@ function FigureList({ copy = false }: { copy?: boolean }) {
       {studioFigures.map((figure) => (
         <li key={figure.label}>
           <Link
-            href="/who-we-are#proof"
+            href="/work"
             tabIndex={copy ? -1 : undefined}
             className="inline-flex min-h-11 items-center gap-2 text-sm whitespace-nowrap"
           >

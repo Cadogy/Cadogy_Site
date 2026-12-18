@@ -3,6 +3,13 @@ import { render, screen, within } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 
 const latestPosts = vi.hoisted(() => ({ value: [] as unknown[] }))
+const liveSignals = vi.hoisted(() => ({
+  value: [] as { name: string; href: string; detail: string }[],
+}))
+
+vi.mock("@/features/marketing/server/live-checks", () => ({
+  getLiveSignals: async () => liveSignals.value,
+}))
 
 vi.mock("@/lib/wordpress-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/wordpress-api")>()),
@@ -45,16 +52,16 @@ describe("home page", () => {
     ).toBeInTheDocument()
   })
 
-  it("shows the studio's track record under the hero, linked to the About page", async () => {
+  it("shows the studio's track record under the hero, linked to the work", async () => {
     render(await HomePage())
     const strip = screen.getByRole("region", { name: "Track record" })
 
     expect(
       within(strip).getByRole("link", { name: /15\+\s*years of experience/ })
-    ).toHaveAttribute("href", "/who-we-are#proof")
+    ).toHaveAttribute("href", "/work")
     expect(
       within(strip).getByRole("link", { name: /100\+\s*projects shipped/ })
-    ).toHaveAttribute("href", "/who-we-are#proof")
+    ).toHaveAttribute("href", "/work")
   })
 
   it("loops the strip on phones without repeating it to screen readers or the keyboard", async () => {
@@ -125,10 +132,42 @@ describe("home page", () => {
     expect(
       within(faq).getByRole("img", { name: "Charles Knapp" })
     ).toBeInTheDocument()
-    expect(within(faq).getByRole("img", { name: "Dylan Safra" })).toBeInTheDocument()
+    expect(
+      within(faq).getByRole("img", { name: "Dylan Safra" })
+    ).toBeInTheDocument()
     expect(
       within(faq).getByRole("link", { name: "hello@cadogy.com" })
     ).toHaveAttribute("href", "mailto:hello@cadogy.com")
+  })
+
+  it("shows which of our products are in production, each linking to its story", async () => {
+    liveSignals.value = [
+      { name: "PlayerBay", href: "/work/playerbay", detail: "Live" },
+      {
+        name: "Sidecar for OpenCode",
+        href: "/work/opencode-sidecar",
+        detail: "v0.2.2, Dec 4",
+      },
+    ]
+    render(await HomePage())
+    const live = within(screen.getByRole("list", { name: "In production" }))
+
+    expect(live.getByRole("link", { name: /PlayerBay.*Live/ })).toHaveAttribute(
+      "href",
+      "/work/playerbay"
+    )
+    expect(
+      live.getByRole("link", { name: /Sidecar for OpenCode.*v0\.2\.2, Dec 4/ })
+    ).toHaveAttribute("href", "/work/opencode-sidecar")
+  })
+
+  it("leaves the production strip out when no check came back", async () => {
+    liveSignals.value = []
+    render(await HomePage())
+
+    expect(
+      screen.queryByRole("list", { name: "In production" })
+    ).not.toBeInTheDocument()
   })
 
   it("leaves the writing section out when the blog is unavailable", async () => {

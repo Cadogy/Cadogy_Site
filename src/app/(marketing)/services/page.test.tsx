@@ -1,5 +1,5 @@
-import { processSteps, services } from "@/features/marketing/content"
-import { render, screen, within } from "@testing-library/react"
+import { processSteps, services, waterline } from "@/features/marketing/content"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
 const { default: ServicesPage } = await import("./page")
@@ -73,5 +73,72 @@ describe("Services page", () => {
         "/contact"
       )
     }
+  })
+
+  it("lists what sits under each thing customers see, all at once", () => {
+    render(<ServicesPage />)
+    const section = within(
+      screen.getByRole("region", { name: /below the surface/ })
+    )
+
+    expect(section.queryByRole("tab")).not.toBeInTheDocument()
+    waterline.surface.forEach((surface) => {
+      const column = within(section.getByRole("group", { name: surface.label }))
+      expect(
+        column.getByText(`${surface.beneath.length} things underneath`)
+      ).toBeInTheDocument()
+      expect(
+        within(column.getByRole("list"))
+          .getAllByRole("listitem")
+          .map((item) => item.textContent)
+      ).toEqual(surface.beneath)
+      expect(
+        column.getByText("+ more, depending on your product")
+      ).toBeInTheDocument()
+    })
+  })
+
+  it("ends by adding it all up and inviting a conversation", () => {
+    render(<ServicesPage />)
+    const section = within(
+      screen.getByRole("region", { name: /below the surface/ })
+    )
+    const distinct = new Set(
+      waterline.surface.flatMap((surface) => surface.beneath)
+    ).size
+
+    expect(
+      section.getByText(
+        `${waterline.surface.length} things customers see. ${distinct} different things underneath them, and every product adds its own.`
+      )
+    ).toBeInTheDocument()
+    expect(
+      section.getByRole("link", { name: "Tell us what you're building" })
+    ).toHaveAttribute("href", "/contact")
+  })
+
+  it("points out shared work: pointing at one item marks it in every column", () => {
+    render(<ServicesPage />)
+    const section = within(
+      screen.getByRole("region", { name: /below the surface/ })
+    )
+    const sharing = waterline.surface.filter((surface) =>
+      surface.beneath.some((item) => item === "Access control")
+    ).length
+
+    fireEvent.mouseEnter(
+      section.getAllByText("Access control")[0] ?? document.body
+    )
+
+    expect(
+      section
+        .getAllByText("Access control")
+        .filter((item) => item.closest("[data-shared]"))
+    ).toHaveLength(sharing)
+    expect(
+      section
+        .getAllByText("Bot protection")
+        .filter((item) => item.closest("[data-shared]"))
+    ).toHaveLength(0)
   })
 })

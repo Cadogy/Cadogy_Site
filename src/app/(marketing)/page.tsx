@@ -8,12 +8,14 @@ import { FaqContact } from "@/features/marketing/components/faq-contact"
 import { FaqList } from "@/features/marketing/components/faq-list"
 import { HeadingTick } from "@/features/marketing/components/heading-tick"
 import { HeroStage } from "@/features/marketing/components/hero-stage"
+import { LiveStrip } from "@/features/marketing/components/live-strip"
 import { ProcessSteps } from "@/features/marketing/components/process-steps"
 import { ProofStrip } from "@/features/marketing/components/proof-strip"
 import { SectionHeading } from "@/features/marketing/components/section-heading"
 import { ServicesBento } from "@/features/marketing/components/services-bento"
 import { StoryCarousel } from "@/features/marketing/components/story-carousel"
 import { caseStudies, hero } from "@/features/marketing/content"
+import { getLiveSignals } from "@/features/marketing/server/live-checks"
 import { ChevronRight } from "lucide-react"
 
 import { siteConfig } from "@/config/site"
@@ -35,7 +37,10 @@ export const metadata: Metadata = pageMetadata({
 const BEHIND_PRODUCT = [0.72, 0.9] as const
 
 export default async function HomePage() {
-  const posts = await getLatestPosts(6)
+  const [posts, liveSignals] = await Promise.all([
+    getLatestPosts(6),
+    getLiveSignals(),
+  ])
 
   return (
     <>
@@ -44,6 +49,7 @@ export default async function HomePage() {
         <SignalGrid
           origin={BEHIND_PRODUCT}
           peak={0.32}
+          pointer
           className="-z-10 [mask-image:linear-gradient(to_bottom,transparent_45%,black_85%)] opacity-80 lg:[mask-image:radial-gradient(ellipse_55%_75%_at_72%_75%,black_30%,transparent)]"
         />
         <div className="container-page grid flex-1 grid-rows-[auto_1fr] gap-6 pt-4 md:gap-10 md:pt-12 lg:grid-cols-12 lg:grid-rows-1 lg:pt-0 lg:[--hero-top:max(2rem,calc((100svh-3.5rem-5.4rem-36rem)/2))]">
@@ -132,6 +138,9 @@ export default async function HomePage() {
               title="Proof, not promises."
               accent="We run what we build."
             />
+            <div className="mt-8">
+              <LiveStrip signals={liveSignals} />
+            </div>
           </div>
           <div className="mt-10">
             <StoryCarousel

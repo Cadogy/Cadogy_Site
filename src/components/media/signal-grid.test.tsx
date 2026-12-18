@@ -24,4 +24,15 @@ describe("SignalGrid", () => {
       )
     ).not.toThrow()
   })
+
+  it("offers streak and sweep motion, and can answer the pointer", () => {
+    expect(() =>
+      render(
+        <>
+          <SignalGrid mode="streaks" pointer />
+          <SignalGrid mode="sweep" pointer />
+        </>
+      )
+    ).not.toThrow()
+  })
 })

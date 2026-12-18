@@ -3,6 +3,7 @@ import { VideoEmbed } from "@/components/media/video-embed"
 
 import { displayHost, type CaseStudy } from "../../content"
 import { TagList } from "../tag-list"
+import { FlowExplorer } from "./flow-explorer"
 
 type Chapter = CaseStudy["chapters"][number]
 
@@ -136,29 +137,9 @@ export function Flow({ study }: { study: CaseStudy }) {
           {study.flow.title}
         </h2>
         <p className="mt-3 max-w-2xl text-lead">{study.flow.intro}</p>
-        <ol className="mt-12 grid gap-8 lg:auto-cols-fr lg:grid-flow-col lg:gap-6">
-          {study.flow.steps.map((step, index) => (
-            <li
-              key={step.title}
-              className="relative border-l pl-6 lg:border-t lg:border-l-0 lg:pt-6 lg:pl-0"
-            >
-              <span
-                aria-hidden="true"
-                className="absolute top-0 -left-[5px] size-2.5 rounded-full bg-brand lg:-top-[5px] lg:left-0"
-              />
-              <span
-                aria-hidden="true"
-                className="font-mono text-xs text-muted-foreground tabular-nums"
-              >
-                {number(index)}
-              </span>
-              <h3 className="mt-2 font-medium">{step.title}</h3>
-              <p className="mt-2 text-sm text-pretty text-muted-foreground">
-                {step.body}
-              </p>
-            </li>
-          ))}
-        </ol>
+        <div className="mt-12">
+          <FlowExplorer label={study.flow.title} steps={study.flow.steps} />
+        </div>
       </div>
     </section>
   )
